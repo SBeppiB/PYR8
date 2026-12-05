@@ -1,0 +1,808 @@
+#& "c:/Users/SBeppi/Desktop/Spectator Wisp/.venv/Scripts/python.exe" "c:/Users/SBeppi/Desktop/Spectator Wisp/scripts/innioasis_y1" is the command used to run this app in powershell
+
+from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
+QLabel, QPushButton, QLineEdit, QTextEdit, QFileDialog, QMessageBox,
+QFrame, QGroupBox, QDialog, QDialogButtonBox, QMenuBar, QMenu, QComboBox, QSizePolicy)
+from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtGui import QClipboard
+import yt_dlp
+import os
+import json
+import time
+import random
+import shutil
+import sys
+
+VERSION = "1.0.0"
+CONFIG_FILE = "downloader_config.txt"
+CREDITS_FILE = "credits.txt"
+UPDATE_LOG_FILE = "update_log.json"
+DEFAULT_ROOT = '/storage/emulated/0/'
+
+class DownloadWorker(QThread):
+    progress_update = pyqtSignal(int, int, str)  # current, total, status
+    finished = pyqtSignal(int, int, str)  # success_count, failed_count, error_log
+    
+    def __init__(self, links, export_folder, format_type, cookie_file, browser_name, use_android, proxy_url):
+        super().__init__()
+        self.links = links
+        self.export_folder = export_folder
+        self.format_type = format_type
+        self.cookie_file = cookie_file
+        self.browser_name = browser_name
+        self.use_android = use_android
+        self.proxy_url = proxy_url
+        
+    def run(self):
+        # Both output modes require FFmpeg; never silently save another format.
+        missing = [name for name in ('ffmpeg', 'ffprobe') if not shutil.which(name)]
+        if missing:
+            message = (f"Missing required tools: {', '.join(missing)}. "
+                       "Install FFmpeg (including ffprobe), add its bin folder to PATH, "
+                       "and restart PYR8 before converting to M4A or MP4.")
+            self.progress_update.emit(0, len(self.links), message)
+            self.finished.emit(0, len(self.links), message)
+            return
+        
+        if self.format_type == 'audio':
+            # More flexible audio format selection with fallbacks
+            format_selector = 'bestaudio[ext=m4a]/bestaudio[ext=mp3]/bestaudio/best'
+        else:  # video
+            # More flexible video format selection with fallbacks
+            format_selector = 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/bestvideo+bestaudio/best'
+        
+        # User agents for rotation
+        user_agents = [
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.107 Safari/537.36',
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.107 Safari/537.36',
+            # Android user agents
+            'Mozilla/5.0 (Linux; Android 11; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.120 Mobile Safari/537.36',
+            'Mozilla/5.0 (Linux; Android 10; Pixel 3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.120 Mobile Safari/537.36',
+            'Mozilla/5.0 (Linux; Android 12; SM-S908B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.120 Mobile Safari/537.36',
+        ]
+        
+        # Select user agent based on preference
+        if self.use_android:
+            selected_ua = random.choice(user_agents[4:])  # Android only
+        else:
+            selected_ua = random.choice(user_agents[:4])  # Desktop only
+        
+        ydl_opts = {
+            'format': format_selector, 
+            'outtmpl': os.path.join(self.export_folder, '%(title)s [%(id)s].%(ext)s'),
+            'noprogress': True,                   
+            'concurrent_fragment_downloads': 3, 
+            'buffersize': 1024*1024,             
+            'noplaylist': False,                 
+            'quiet': False,
+            'no_warnings': False,
+            'extract_flat': False,
+            'user_agent': selected_ua,
+            'http_headers': {
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language': 'en-US,en;q=0.5',
+                'Accept-Encoding': 'gzip, deflate',
+                'DNT': '1',
+                'Connection': 'keep-alive',
+                'Upgrade-Insecure-Requests': '1',
+            },
+            # Additional options to bypass signature restrictions
+            'nocheckcertificate': True,  # Bypass SSL certificate verification
+            'geo_bypass': True,  # Bypass geographic restrictions
+            'no_color': True,  # Disable colored output
+            'fragment_retries': 10,  # More retries for fragments
+            'retries': 10,  # More retries for general downloads
+            'file_access_retries': 5,  # More retries for file access
+        }
+        
+        # Add FFmpeg postprocessing for audio downloads
+        if self.format_type == 'audio':
+            ydl_opts['postprocessors'] = [{
+                'key': 'FFmpegExtractAudio',
+                'preferredcodec': 'm4a',
+                'preferredquality': '192',
+            }]
+        else:
+            # MKV accepts fallback codecs during merging. Convert that intermediate
+            # (and single-file non-MP4 fallbacks) to the promised MP4 output.
+            ydl_opts['merge_output_format'] = 'mkv'
+            ydl_opts['postprocessors'] = [{
+                'key': 'FFmpegVideoConvertor',
+                'preferedformat': 'mp4',  # yt-dlp's API spelling
+            }]
+            ydl_opts['postprocessor_args'] = {
+                'VideoConvertor+ffmpeg_o': [
+                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+                    '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
+                ],
+            }
+        
+        # Handle browser cookies with error handling for database locks
+        # Note: Android client doesn't support cookies, so only use cookies with web client
+        if self.browser_name and not self.use_android:
+            try:
+                ydl_opts['cookiesfrombrowser'] = (self.browser_name,)
+            except Exception as e:
+                self.progress_update.emit(0, len(self.links), f"Warning: Could not load browser cookies (database may be locked): {str(e)}")
+        elif self.cookie_file and os.path.exists(self.cookie_file) and os.path.getsize(self.cookie_file) > 0 and not self.use_android:
+            ydl_opts['cookiefile'] = self.cookie_file
+        
+        if self.proxy_url:
+            ydl_opts['proxy'] = self.proxy_url
+        
+        success_count = 0
+        failed_count = 0
+        captured_errors = []
+        
+        for i, url in enumerate(self.links, 1):
+            self.progress_update.emit(i, len(self.links), f"Fetching Target {i}/{len(self.links)}...")
+            
+            # Add delay between downloads to avoid rate limiting
+            if i > 1:
+                delay = random.uniform(2, 5)
+                self.progress_update.emit(i, len(self.links), f"Waiting {delay:.1f}s before Target {i}...")
+                time.sleep(delay)
+            
+            # Retry logic with exponential backoff
+            max_retries = 3
+            retry_count = 0
+            last_error = None
+            
+            while retry_count < max_retries:
+                try:
+                    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                        # yt-dlp handles videos, direct media, and playlist entries.
+                        # A nonzero result includes download/postprocessing failures.
+                        result = ydl.download([url])
+                        if result != 0:
+                            raise yt_dlp.utils.DownloadError(
+                                "Download or format conversion failed; see yt-dlp output for details")
+                        success_count += 1
+                        break
+                            
+                except yt_dlp.utils.DownloadError as e:
+                    last_error = str(e)
+                    # Check if error is related to browser cookie database lock
+                    if 'cookie' in str(e).lower() or 'database' in str(e).lower() or 'locked' in str(e).lower():
+                        self.progress_update.emit(i, len(self.links), f"Browser lock detected. Consider closing browser or using cookie file.")
+                    retry_count += 1
+                    if retry_count < max_retries:
+                        backoff = 2 ** retry_count + random.uniform(0, 2)
+                        self.progress_update.emit(i, len(self.links), f"Retry {retry_count}/{max_retries} in {backoff:.1f}s...")
+                        time.sleep(backoff)
+                    else:
+                        failed_count += 1
+                        captured_errors.append(f"Target {i} ({url}):\n{last_error}\n{'-'*30}\n")
+                except Exception as e:
+                    last_error = str(e)
+                    retry_count += 1
+                    if retry_count < max_retries:
+                        backoff = 2 ** retry_count + random.uniform(0, 2)
+                        self.progress_update.emit(i, len(self.links), f"Retry {retry_count}/{max_retries} in {backoff:.1f}s...")
+                        time.sleep(backoff)
+                    else:
+                        failed_count += 1
+                        captured_errors.append(f"Target {i} ({url}):\n{last_error}\n{'-'*30}\n")
+        
+        self.finished.emit(success_count, failed_count, "".join(captured_errors))
+
+class InnioasisDownloader(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.export_folder, self.cookie_file, self.browser_name, self.use_android, self.proxy_url = self.load_saved_config()
+        self.url_entries = []
+        self.scale_factor = 1.0
+        self.init_ui()
+        self.create_default_files()
+        self.adjust_font_sizes()
+        
+    def load_saved_config(self):
+        if os.path.exists(CONFIG_FILE):
+            try:
+                with open(CONFIG_FILE, 'r') as f:
+                    config = json.load(f)
+                    folder = config.get('folder', os.path.join(DEFAULT_ROOT, 'Download'))
+                    cookie = config.get('cookie_file', '')
+                    browser = config.get('browser_name', '')
+                    android = config.get('use_android', False)
+                    proxy = config.get('proxy_url', '')
+                    if not os.path.exists(folder):
+                        folder = os.path.join(DEFAULT_ROOT, 'Download')
+                    return folder, cookie, browser, android, proxy
+            except:
+                pass
+        return os.path.join(DEFAULT_ROOT, 'Download'), '', '', False, ''
+    
+    def save_config(self):
+        try:
+            config = {
+                'folder': self.export_folder,
+                'cookie_file': self.cookie_file,
+                'browser_name': self.browser_name,
+                'use_android': self.use_android,
+                'proxy_url': self.proxy_url
+            }
+            with open(CONFIG_FILE, 'w') as f:
+                json.dump(config, f)
+        except:
+            pass
+    
+    def create_default_files(self):
+        """Create default credits and update log files if they don't exist"""
+        if not os.path.exists(CREDITS_FILE):
+            default_credits = """Innioasis Turbo Fetcher Credits
+================================
+
+Developer: [Your Name]
+Version: {version}
+
+Special Thanks:
+- yt-dlp team for the excellent YouTube downloader library
+- PyQt6 team for the amazing GUI framework
+
+License: [Your License]
+""".format(version=VERSION)
+            try:
+                with open(CREDITS_FILE, 'w', encoding='utf-8') as f:
+                    f.write(default_credits)
+            except:
+                pass
+        
+        if not os.path.exists(UPDATE_LOG_FILE):
+            default_update_log = [
+                {
+                    "timestamp": "2026-07-08T00:00:00.000000",
+                    "version": VERSION,
+                    "features": [
+                        "Initial release of Innioasis Turbo Fetcher",
+                        "Bulk YouTube audio download functionality",
+                        "Clipboard auto-detection for URLs",
+                        "Android-optimized download paths",
+                        "PyQt6 GUI implementation",
+                        "Error logging and reporting",
+                        "Credits and disclaimer system",
+                        "Version tracking with JSON update log"
+                    ]
+                }
+            ]
+            try:
+                with open(UPDATE_LOG_FILE, 'w', encoding='utf-8') as f:
+                    json.dump(default_update_log, f, indent=2)
+            except:
+                pass
+    
+    def show_credits(self):
+        """Show credits dialog"""
+        credits_content = ""
+        if os.path.exists(CREDITS_FILE):
+            try:
+                with open(CREDITS_FILE, 'r', encoding='utf-8') as f:
+                    credits_content = f.read()
+            except:
+                credits_content = "Could not load credits file."
+        else:
+            credits_content = "Credits file not found."
+        
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Credits")
+        dialog.setMinimumSize(500, 400)
+        
+        layout = QVBoxLayout(dialog)
+        
+        text_edit = QTextEdit()
+        text_edit.setPlainText(credits_content)
+        text_edit.setReadOnly(True)
+        layout.addWidget(text_edit)
+        
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        
+        dialog.exec()
+    
+    def show_update_log(self):
+        """Show update log dialog"""
+        update_content = ""
+        if os.path.exists(UPDATE_LOG_FILE):
+            try:
+                with open(UPDATE_LOG_FILE, 'r', encoding='utf-8') as f:
+                    update_data = json.load(f)
+                    if isinstance(update_data, list):
+                        formatted_log = "Innioasis Turbo Fetcher - Update Log\n======================================\n\n"
+                        for entry in update_data:
+                            timestamp = entry.get("timestamp", "Unknown")
+                            version = entry.get("version", "Unknown")
+                            features = entry.get("features", [])
+                            
+                            formatted_log += f"Version {version} - {timestamp}\n"
+                            formatted_log += "-" * 50 + "\n"
+                            for feature in features:
+                                formatted_log += f"- {feature}\n"
+                            formatted_log += "\n"
+                        update_content = formatted_log
+                    else:
+                        update_content = json.dumps(update_data, indent=2)
+            except Exception as e:
+                update_content = f"Could not load update log file: {str(e)}"
+        else:
+            update_content = "Update log file not found."
+        
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Update Log")
+        dialog.setMinimumSize(500, 400)
+        
+        layout = QVBoxLayout(dialog)
+        
+        text_edit = QTextEdit()
+        text_edit.setPlainText(update_content)
+        text_edit.setReadOnly(True)
+        layout.addWidget(text_edit)
+        
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        
+        dialog.exec()
+    
+    def show_disclaimer(self):
+        """Show copyright disclaimer"""
+        disclaimer_text = """COPYRIGHT DISCLAIMER
+====================
+
+This software is a general-purpose media downloading utility. 
+Users are responsible for ensuring they have the necessary rights, permissions, or licenses before downloading any content. 
+The developers do not encourage unauthorized copying or distribution of copyrighted material. 
+Use of this software must comply with applicable laws and third-party platform terms.
+
+====================
+"""
+        
+        QMessageBox.warning(
+            self,
+            "Copyright Disclaimer",
+            disclaimer_text,
+            QMessageBox.StandardButton.Ok
+        )
+    
+    def choose_folder(self):
+        chosen_dir = QFileDialog.getExistingDirectory(
+            self, 
+            "Select Android Folder",
+            self.export_folder if os.path.exists(self.export_folder) else DEFAULT_ROOT
+        )
+        if chosen_dir:
+            self.export_folder = chosen_dir
+            self.save_config()
+            self.folder_label.setText(f"Path: {self.export_folder}")
+    
+    def choose_cookie_file(self):
+        chosen_file, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select Cookie File",
+            "",
+            "Cookie Files (*.txt);;All Files (*)"
+        )
+        if chosen_file:
+            self.cookie_file = chosen_file
+            self.browser_name = ''  # Clear browser selection when using file
+            self.save_config()
+            self.cookie_label.setText(f"Cookies: {os.path.basename(chosen_file)}")
+            self.browser_label.setText("Browser: None")
+    
+    def choose_browser(self):
+        browser = self.browser_combo.currentData()
+        if browser:
+            self.browser_name = browser
+            self.cookie_file = ''  # Clear cookie file when using browser
+            self.save_config()
+            self.browser_label.setText(f"Browser: {browser}")
+            self.cookie_label.setText("Cookies: None")
+        else:
+            self.browser_name = ''
+            self.save_config()
+            self.browser_label.setText("Browser: None")
+    
+    def choose_mode(self):
+        mode = self.mode_combo.currentData()
+        self.use_android = mode
+        self.save_config()
+        self.mode_label.setText(f"Mode: {'Android' if mode else 'Desktop'}")
+    
+    def set_proxy(self):
+        proxy = self.proxy_input.text().strip()
+        self.proxy_url = proxy
+        self.save_config()
+        self.proxy_label.setText(f"Proxy: {'Set' if proxy else 'None'}")
+    
+    def smart_paste_clipboard(self):
+        try:
+            clipboard = QApplication.clipboard()
+            clipboard_content = clipboard.text()
+            found_links = [line.strip() for line in clipboard_content.split() if line.strip().startswith("http")]
+            
+            if not found_links:
+                QMessageBox.information(self, "No Links", "No URLs detected in clipboard.")
+                return
+                
+            for entry in self.url_entries:
+                entry.clear()
+                
+            for idx, link in enumerate(found_links[:5]):
+                self.url_entries[idx].setText(link)
+                
+            self.status_label.setText(f"Status: Auto-filled {min(len(found_links), 5)} links!")
+            self.status_label.setStyleSheet("color: #90EE90;")  # lightgreen
+        except Exception as e:
+            QMessageBox.critical(self, "Error", "Could not access clipboard.")
+    
+    def copy_error_log(self):
+        log_content = self.log_textbox.toPlainText().strip()
+        if log_content and log_content != "No errors logged yet.":
+            clipboard = QApplication.clipboard()
+            clipboard.setText(log_content)
+            QMessageBox.information(self, "Copied", "Error log copied to clipboard!")
+        else:
+            QMessageBox.information(self, "Empty", "Nothing to copy yet.")
+    
+    def download_bulk_audio(self):
+        links = [entry.text().strip() for entry in self.url_entries if entry.text().strip()]
+        
+        if not links:
+            QMessageBox.warning(self, "Empty Fields", "Please add at least one link field!")
+            return
+        
+        self.download_btn.setEnabled(False)
+        self.download_btn.setText("Downloading...")
+        self.log_textbox.setReadOnly(False)
+        self.log_textbox.clear()
+        self.log_textbox.setReadOnly(True)
+        
+        format_type = self.format_combo.currentData()
+        self.worker = DownloadWorker(links, self.export_folder, format_type, self.cookie_file, self.browser_name, self.use_android, self.proxy_url)
+        self.worker.progress_update.connect(self.update_progress)
+        self.worker.finished.connect(self.download_finished)
+        self.worker.start()
+    
+    def update_progress(self, current, total, status):
+        self.status_label.setText(f"Status: {status}")
+        self.status_label.setStyleSheet("color: orange;")
+    
+    def download_finished(self, success_count, failed_count, error_log):
+        if failed_count == 0:
+            self.status_label.setText("Status: Complete! 🎧")
+            self.status_label.setStyleSheet("color: green;")
+            QMessageBox.information(self, "Success", "All tasks completed successfully!")
+            for entry in self.url_entries:
+                entry.clear()
+        else:
+            self.status_label.setText(f"Status: Done with errors ({success_count} S, {failed_count}...good LUCK bro F) ⚠️")
+            self.status_label.setStyleSheet("color: yellow;")
+            
+            self.log_textbox.setReadOnly(False)
+            self.log_textbox.clear()
+            self.log_textbox.setPlainText(error_log)
+            self.log_textbox.setReadOnly(True)
+            
+        self.download_btn.setEnabled(True)
+        self.download_btn.setText("Start High-Speed Fetch")
+    
+    def resizeEvent(self, event):
+        """Handle window resize events for responsive UI"""
+        super().resizeEvent(event)
+        self.adjust_font_sizes()
+    
+    def adjust_font_sizes(self):
+        """Dynamically adjust font sizes based on window size"""
+        window_width = self.width()
+        window_height = self.height()
+        
+        # Base scaling factor (reference size is 420x680)
+        width_scale = window_width / 420
+        height_scale = window_height / 680
+        scale_factor = min(width_scale, height_scale)
+        
+        # Clamp scale factor to reasonable limits
+        scale_factor = max(0.7, min(scale_factor, 1.5))
+        
+        # Store scale factor for potential future use
+        self.scale_factor = scale_factor
+    
+    def init_ui(self):
+        self.setWindowTitle(f"Powerhouse Music Loader {VERSION}")
+        self.setMinimumSize(380, 600)
+        self.resize(420, 680)
+        self.setStyleSheet("background-color: #11111b;")
+        
+        # Create menu bar
+        menubar = self.menuBar()
+        menubar.setStyleSheet("background-color: #1e1e2e; color: #cdd6f4;")
+        
+        # Help menu
+        help_menu = menubar.addMenu("Help")
+        
+        credits_action = help_menu.addAction("Credits")
+        credits_action.triggered.connect(self.show_credits)
+        
+        update_log_action = help_menu.addAction("Update Log")
+        update_log_action.triggered.connect(self.show_update_log)
+        
+        disclaimer_action = help_menu.addAction("Disclaimer")
+        disclaimer_action.triggered.connect(self.show_disclaimer)
+        
+        central_widget = QWidget()
+        self.setCentralWidget(central_widget)
+        
+        main_layout = QVBoxLayout(central_widget)
+        main_layout.setSpacing(10)
+        main_layout.setContentsMargins(15, 15, 15, 15)
+        
+        # Title
+        title_label = QLabel("PYR8")
+        title_label.setStyleSheet("font: bold 14pt Helvetica; color: #a6e3a1; background-color: #11111b;")
+        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        main_layout.addWidget(title_label)
+        
+        # URL entries
+        entry_frame = QFrame()
+        entry_frame.setStyleSheet("background-color: #11111b;")
+        entry_layout = QVBoxLayout(entry_frame)
+        entry_layout.setSpacing(5)
+        
+        self.url_entries = []
+        for i in range(5):
+            row_layout = QHBoxLayout()
+            row_layout.setSpacing(5)
+            
+            lbl = QLabel(f"{i+1}:")
+            lbl.setStyleSheet("font: bold 9pt Helvetica; color: #89b4fa; background-color: #11111b;")
+            lbl.setMinimumWidth(25)
+            lbl.setMaximumWidth(40)
+            lbl.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+            
+            entry = QLineEdit()
+            entry.setStyleSheet("font: 9pt Helvetica; background-color: #313244; color: #cdd6f4;")
+            entry.setPlaceholderText("Enter YouTube URL...")
+            entry.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            self.url_entries.append(entry)
+            
+            row_layout.addWidget(lbl)
+            row_layout.addWidget(entry)
+            entry_layout.addLayout(row_layout)
+        
+        main_layout.addWidget(entry_frame)
+        
+        # Clipboard button
+        scrape_btn = QPushButton("📋 Extract From Clipboard")
+        scrape_btn.setStyleSheet("font: bold 9pt Helvetica; background-color: #45475a; color: #a6e3a1;")
+        scrape_btn.clicked.connect(self.smart_paste_clipboard)
+        scrape_btn.setMinimumHeight(35)
+        scrape_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        main_layout.addWidget(scrape_btn)
+        
+        # Format selector
+        format_frame = QFrame()
+        format_frame.setStyleSheet("background-color: #11111b;")
+        format_layout = QHBoxLayout(format_frame)
+        
+        format_label = QLabel("Format:")
+        format_label.setStyleSheet("font: bold 9pt Helvetica; color: #89b4fa; background-color: #11111b;")
+        format_layout.addWidget(format_label)
+        
+        self.format_combo = QComboBox()
+        self.format_combo.setStyleSheet("font: 9pt Helvetica; background-color: #313244; color: #cdd6f4;")
+        self.format_combo.addItem("Audio (M4A)", "audio")
+        self.format_combo.addItem("Video (MP4)", "video")
+        self.format_combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        format_layout.addWidget(self.format_combo)
+        
+        main_layout.addWidget(format_frame)
+        
+        # Folder selection
+        folder_frame = QFrame()
+        folder_frame.setStyleSheet("background-color: #11111b;")
+        folder_layout = QHBoxLayout(folder_frame)
+        
+        folder_btn = QPushButton("📁 Choose Folder")
+        folder_btn.setStyleSheet("font: bold 9pt Helvetica; background-color: #89b4fa; color: #11111b;")
+        folder_btn.clicked.connect(self.choose_folder)
+        folder_btn.setMinimumHeight(35)
+        folder_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        folder_layout.addWidget(folder_btn)
+        
+        main_layout.addWidget(folder_frame)
+        
+        self.folder_label = QLabel(f"Path: {self.export_folder}")
+        self.folder_label.setStyleSheet("font: 8pt Helvetica; color: #a6adc8; background-color: #11111b;")
+        self.folder_label.setWordWrap(True)
+        self.folder_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        main_layout.addWidget(self.folder_label)
+        
+        # Cookie file selection
+        cookie_frame = QFrame()
+        cookie_frame.setStyleSheet("background-color: #11111b;")
+        cookie_layout = QHBoxLayout(cookie_frame)
+        
+        cookie_btn = QPushButton("🍪 Choose Cookie File")
+        cookie_btn.setStyleSheet("font: bold 9pt Helvetica; background-color: #f38ba8; color: #11111b;")
+        cookie_btn.clicked.connect(self.choose_cookie_file)
+        cookie_btn.setMinimumHeight(35)
+        cookie_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        cookie_layout.addWidget(cookie_btn)
+        
+        main_layout.addWidget(cookie_frame)
+        
+        self.cookie_label = QLabel(f"Cookies: {os.path.basename(self.cookie_file) if self.cookie_file else 'None'}")
+        self.cookie_label.setStyleSheet("font: 8pt Helvetica; color: #a6adc8; background-color: #11111b;")
+        self.cookie_label.setWordWrap(True)
+        self.cookie_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        main_layout.addWidget(self.cookie_label)
+        
+        # Browser selection
+        browser_frame = QFrame()
+        browser_frame.setStyleSheet("background-color: #11111b;")
+        browser_layout = QHBoxLayout(browser_frame)
+        
+        browser_label = QLabel("Browser:")
+        browser_label.setStyleSheet("font: bold 9pt Helvetica; color: #89b4fa; background-color: #11111b;")
+        browser_layout.addWidget(browser_label)
+        
+        self.browser_combo = QComboBox()
+        self.browser_combo.setStyleSheet("font: 9pt Helvetica; background-color: #313244; color: #cdd6f4;")
+        self.browser_combo.addItem("None", "")
+        self.browser_combo.addItem("Chrome", "chrome")
+        self.browser_combo.addItem("Firefox", "firefox")
+        self.browser_combo.addItem("Edge", "edge")
+        self.browser_combo.addItem("Brave", "brave")
+        self.browser_combo.addItem("Opera", "opera")
+        self.browser_combo.addItem("Vivaldi", "vivaldi")
+        self.browser_combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        
+        # Set current browser from config
+        if self.browser_name:
+            index = self.browser_combo.findData(self.browser_name)
+            if index >= 0:
+                self.browser_combo.setCurrentIndex(index)
+        
+        self.browser_combo.currentIndexChanged.connect(self.choose_browser)
+        browser_layout.addWidget(self.browser_combo)
+        
+        main_layout.addWidget(browser_frame)
+        
+        self.browser_label = QLabel(f"Browser: {self.browser_name if self.browser_name else 'None'}")
+        self.browser_label.setStyleSheet("font: 8pt Helvetica; color: #a6adc8; background-color: #11111b;")
+        self.browser_label.setWordWrap(True)
+        self.browser_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        main_layout.addWidget(self.browser_label)
+        
+        # Android mode toggle
+        android_frame = QFrame()
+        android_frame.setStyleSheet("background-color: #11111b;")
+        android_layout = QHBoxLayout(android_frame)
+        
+        android_label = QLabel("Mode:")
+        android_label.setStyleSheet("font: bold 9pt Helvetica; color: #89b4fa; background-color: #11111b;")
+        android_layout.addWidget(android_label)
+        
+        self.mode_combo = QComboBox()
+        self.mode_combo.setStyleSheet("font: 9pt Helvetica; background-color: #313244; color: #cdd6f4;")
+        self.mode_combo.addItem("Desktop", False)
+        self.mode_combo.addItem("Android", True)
+        self.mode_combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        
+        # Set current mode from config
+        if self.use_android:
+            self.mode_combo.setCurrentIndex(1)
+        
+        self.mode_combo.currentIndexChanged.connect(self.choose_mode)
+        android_layout.addWidget(self.mode_combo)
+        
+        main_layout.addWidget(android_frame)
+        
+        self.mode_label = QLabel(f"Mode: {'Android' if self.use_android else 'Desktop'}")
+        self.mode_label.setStyleSheet("font: 8pt Helvetica; color: #a6adc8; background-color: #11111b;")
+        self.mode_label.setWordWrap(True)
+        self.mode_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        main_layout.addWidget(self.mode_label)
+        
+        # Proxy input
+        proxy_frame = QFrame()
+        proxy_frame.setStyleSheet("background-color: #11111b;")
+        proxy_layout = QHBoxLayout(proxy_frame)
+        
+        proxy_label = QLabel("Proxy:")
+        proxy_label.setStyleSheet("font: bold 9pt Helvetica; color: #89b4fa; background-color: #11111b;")
+        proxy_layout.addWidget(proxy_label)
+        
+        self.proxy_input = QLineEdit()
+        self.proxy_input.setStyleSheet("font: 9pt Helvetica; background-color: #313244; color: #cdd6f4;")
+        self.proxy_input.setPlaceholderText("http://proxy:port or socks5://proxy:port")
+        self.proxy_input.setText(self.proxy_url)
+        self.proxy_input.editingFinished.connect(self.set_proxy)
+        self.proxy_input.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        proxy_layout.addWidget(self.proxy_input)
+        
+        main_layout.addWidget(proxy_frame)
+        
+        self.proxy_label = QLabel(f"Proxy: {'Set' if self.proxy_url else 'None'}")
+        self.proxy_label.setStyleSheet("font: 8pt Helvetica; color: #a6adc8; background-color: #11111b;")
+        self.proxy_label.setWordWrap(True)
+        self.proxy_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        main_layout.addWidget(self.proxy_label)
+        
+        # Download button
+        self.download_btn = QPushButton("Start High-Speed Fetch")
+        self.download_btn.setStyleSheet("font: bold 11pt Helvetica; background-color: #a6e3a1; color: #11111b; padding: 5px;")
+        self.download_btn.clicked.connect(self.download_bulk_audio)
+        self.download_btn.setMinimumHeight(45)
+        self.download_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        main_layout.addWidget(self.download_btn)
+        
+        # Status label
+        self.status_label = QLabel("Status: Idle")
+        self.status_label.setStyleSheet("font: italic 9pt Helvetica; color: #89b4fa; background-color: #11111b;")
+        self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.status_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        main_layout.addWidget(self.status_label)
+        
+        # Info buttons
+        info_frame = QFrame()
+        info_frame.setStyleSheet("background-color: #11111b;")
+        info_layout = QHBoxLayout(info_frame)
+        info_layout.setSpacing(5)
+        
+        credits_btn = QPushButton("Credits")
+        credits_btn.setStyleSheet("font: bold 8pt Helvetica; background-color: #45475a; color: #cdd6f4;")
+        credits_btn.clicked.connect(self.show_credits)
+        credits_btn.setMinimumHeight(30)
+        credits_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        info_layout.addWidget(credits_btn)
+        
+        update_log_btn = QPushButton("Update Log")
+        update_log_btn.setStyleSheet("font: bold 8pt Helvetica; background-color: #45475a; color: #cdd6f4;")
+        update_log_btn.clicked.connect(self.show_update_log)
+        update_log_btn.setMinimumHeight(30)
+        update_log_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        info_layout.addWidget(update_log_btn)
+        
+        disclaimer_btn = QPushButton("Disclaimer")
+        disclaimer_btn.setStyleSheet("font: bold 8pt Helvetica; background-color: #f38ba8; color: #11111b;")
+        disclaimer_btn.clicked.connect(self.show_disclaimer)
+        disclaimer_btn.setMinimumHeight(30)
+        disclaimer_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        info_layout.addWidget(disclaimer_btn)
+        
+        main_layout.addWidget(info_frame)
+        
+        # Error log
+        log_group = QGroupBox(" Error Log Output (Copy Paste) ")
+        log_group.setStyleSheet("font: bold 8pt Helvetica; color: #f38ba8; background-color: #11111b;")
+        log_layout = QVBoxLayout(log_group)
+        
+        self.log_textbox = QTextEdit()
+        self.log_textbox.setStyleSheet("font: 8pt Courier; background-color: #1e1e2e; color: #f38ba8;")
+        self.log_textbox.setPlainText("No errors logged yet.")
+        self.log_textbox.setReadOnly(True)
+        self.log_textbox.setMinimumHeight(100)
+        self.log_textbox.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        log_layout.addWidget(self.log_textbox)
+        
+        copy_log_btn = QPushButton("📋 Copy Full Error Log")
+        copy_log_btn.setStyleSheet("font: bold 8pt Helvetica; background-color: #f38ba8; color: #11111b;")
+        copy_log_btn.clicked.connect(self.copy_error_log)
+        copy_log_btn.setMinimumHeight(30)
+        copy_log_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        log_layout.addWidget(copy_log_btn)
+        
+        main_layout.addWidget(log_group)
+        
+        # Set stretch factors for responsive behavior
+        main_layout.setStretchFactor(log_group, 1)
+
+if __name__ == "__main__":
+    app = QApplication([])
+    window = InnioasisDownloader()
+    window.show()
+    app.exec()
