@@ -1174,6 +1174,7 @@ class PYR8App(ctk.CTk):
                                    self.t("empty_fields_msg"), parent=self)
             return
 
+        self._on_proxy_commit()
         try:
             os.makedirs(self.export_folder, exist_ok=True)
         except OSError:
@@ -1281,7 +1282,7 @@ class PYR8App(ctk.CTk):
         textbox.configure(state="disabled")
         if os.path.isfile(ICON_PATH):
             try:
-                dialog.after(100, lambda: dialog.iconbitmap(ICON_PATH))
+                dialog.iconbitmap(ICON_PATH)
             except Exception:
                 pass
 
