@@ -21,7 +21,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $AppName = "PYR8"
-$AppVersion = "1.1.0"
+$AppVersion = "1.2.0"
 $Publisher = "SBeppiB"
 $SourceDir = $PSScriptRoot
 if (-not $SourceDir) { $SourceDir = Split-Path -Parent $MyInvocation.MyCommand.Path }

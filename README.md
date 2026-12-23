@@ -24,6 +24,13 @@
   - Desktop / Android user-agent mode
   - Proxy support (`http://`, `socks5://`, …)
 - **Live progress bar and status line**, with retry handling and friendly errors.
+- **Faster fetching**: prefers native MP4 and stream-copies instead of slowly
+  re-encoding video, reuses one download connection for the whole batch, uses
+  larger buffers and 8 concurrent fragments, and keeps waits between links short.
+- **Hover tooltips** on every button and field (English ↔ Tagalog), plus a
+  rotating one-line hint at the bottom.
+- **💡 Tips & Beginner's Guide** built into the footer: 4-step quick start,
+  speed tips, and quick fixes for common problems — no web browser needed.
 - **Error log** with one-click copy.
 - **Built-in Credits, Update Log and Disclaimer**.
 - **Windowed launcher** (`PYR8.pyw`) with a custom app icon.
@@ -101,6 +108,11 @@ normal desktop program.
 5. To switch languages, click the **🌐 Tagalog / 🌐 English** button in the top-right.
 
 `Ctrl+Enter` starts a download. Advanced settings are saved automatically.
+
+> **New to PYR8?** Hover over any button or field for a short explanation, read
+> the rotating hint above the footer, or click **💡 Tips** for a beginner's guide
+> (also available in Tagalog). For the fastest results, pick **Audio (M4A)** for
+> music and leave Advanced Options closed unless a download needs them.
 
 ## Where settings are stored
 
