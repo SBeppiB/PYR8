@@ -106,6 +106,96 @@ def migrate_legacy_files() -> None:
                 pass
 
 
+def refresh_windows_path() -> None:
+    """Pick up PATH edits (e.g. from an FFmpeg installer) without a restart."""
+    if os.name != "nt":
+        return
+    try:
+        import winreg
+        parts = []
+        sources = (
+            (winreg.HKEY_LOCAL_MACHINE,
+             r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+            (winreg.HKEY_CURRENT_USER, "Environment"),
+        )
+        for hive, key in sources:
+            with winreg.OpenKey(hive, key) as reg_key:
+                value, _ = winreg.QueryValueEx(reg_key, "Path")
+                if value:
+                    parts.append(value)
+        joined = os.pathsep.join(parts + [os.environ.get("PATH", "")])
+        seen = set()
+        cleaned = []
+        for item in joined.split(os.pathsep):
+            if not item or not os.path.isdir(item):
+                continue
+            norm = os.path.normcase(os.path.normpath(item))
+            if norm not in seen:
+                seen.add(norm)
+                cleaned.append(item)
+        os.environ["PATH"] = os.pathsep.join(cleaned)
+    except Exception:
+        pass
+
+
+def ffmpeg_candidate_dirs(configured_dir: str = "") -> list:
+    """Directories that may hold both ffmpeg and ffprobe, in priority order."""
+    dirs = []
+
+    def add(path):
+        if not path or not os.path.isdir(path):
+            return
+        path = os.path.normpath(path)
+        if path not in dirs:
+            dirs.append(path)
+
+    add(configured_dir)
+    if os.name == "nt":
+        add(os.environ.get("PYR8_FFMPEG_DIR", ""))
+    add(os.path.join(BASE_DIR, "bin"))
+    add(BASE_DIR)
+    add(os.path.dirname(sys.executable))
+    if os.name == "nt":
+        local = os.environ.get("LOCALAPPDATA", "")
+        program_files = os.environ.get("ProgramFiles", "")
+        program_files_x86 = os.environ.get("ProgramFiles(x86)", "")
+        winget = os.path.join(local, "Microsoft", "WinGet", "Packages")
+        if os.path.isdir(winget):
+            for name in sorted(os.listdir(winget)):
+                package = os.path.join(winget, name)
+                if "ffmpeg" not in name.lower() or not os.path.isdir(package):
+                    continue
+                add(os.path.join(package, "bin"))
+                try:
+                    for sub in sorted(os.listdir(package)):
+                        if "ffmpeg" in sub.lower():
+                            add(os.path.join(package, sub, "bin"))
+                except OSError:
+                    pass
+        for root in (program_files, program_files_x86, local):
+            if root:
+                add(os.path.join(root, "ffmpeg", "bin"))
+        add(r"C:\ffmpeg\bin")
+        add(os.path.join(os.environ.get("ProgramData", ""), "chocolatey", "bin"))
+        add(os.path.join(os.environ.get("USERPROFILE", ""), "scoop", "shims"))
+    return dirs
+
+
+def find_ffmpeg_tools(configured_dir: str = ""):
+    """Return (ffmpeg_path, ffprobe_path, folder) or (None, None, None)."""
+    suffix = ".exe" if os.name == "nt" else ""
+    for folder in ffmpeg_candidate_dirs(configured_dir):
+        ffmpeg = os.path.join(folder, "ffmpeg" + suffix)
+        ffprobe = os.path.join(folder, "ffprobe" + suffix)
+        if os.path.isfile(ffmpeg) and os.path.isfile(ffprobe):
+            return ffmpeg, ffprobe, folder
+    ffmpeg = shutil.which("ffmpeg")
+    ffprobe = shutil.which("ffprobe")
+    if ffmpeg and ffprobe:
+        return ffmpeg, ffprobe, os.path.dirname(ffmpeg)
+    return None, None, None
+
+
 # --------------------------------------------------------------------------
 # Theme (Catppuccin Mocha palette)
 # --------------------------------------------------------------------------
@@ -150,6 +240,8 @@ STRINGS = {
         "advanced_btn": "Advanced Options",
         "choose_cookie_btn": "🍪 Choose Cookie File",
         "cookie_label": "Cookies: {name}",
+        "choose_ffmpeg_btn": "🎬 Choose FFmpeg Folder",
+        "ffmpeg_label": "FFmpeg: {name}",
         "browser_label": "Browser:",
         "mode_label": "Mode:",
         "mode_desktop": "Desktop",
@@ -183,6 +275,7 @@ STRINGS = {
         "dialog_disclaimer": "Disclaimer",
         "dialog_folder_title": "Select Download Folder",
         "dialog_cookie_title": "Select Cookie File",
+        "dialog_ffmpeg_title": "Select FFmpeg Folder (containing ffmpeg and ffprobe)",
 
         "credits_missing": "Credits file not found.",
         "credits_error": "Could not load credits file.",
@@ -223,7 +316,8 @@ STRINGS = {
         "browser_lock": "Browser lock detected. Consider closing the browser or using a cookie file.",
         "missing_tools": (
             "Missing required tools: {tools}. Install FFmpeg (including ffprobe), "
-            "add its bin folder to PATH, and restart PYR8 before converting to M4A or MP4."
+            "add its bin folder to PATH, or pick the FFmpeg folder under Advanced Options, "
+            "then try again before converting to M4A or MP4."
         ),
         "cookie_warning": "Warning: Could not load browser cookies (database may be locked): {err}",
         "unexpected_error": "Unexpected error:\n{err}",
@@ -249,6 +343,8 @@ STRINGS = {
         "advanced_btn": "Mga Advanced na Option",
         "choose_cookie_btn": "🍪 Piliin ang Cookie File",
         "cookie_label": "Cookies: {name}",
+        "choose_ffmpeg_btn": "🎬 Piliin ang Folder ng FFmpeg",
+        "ffmpeg_label": "FFmpeg: {name}",
         "browser_label": "Browser:",
         "mode_label": "Mode:",
         "mode_desktop": "Desktop",
@@ -282,6 +378,7 @@ STRINGS = {
         "dialog_disclaimer": "Paalala",
         "dialog_folder_title": "Piliin ang Download Folder",
         "dialog_cookie_title": "Piliin ang Cookie File",
+        "dialog_ffmpeg_title": "Piliin ang Folder ng FFmpeg (may ffmpeg at ffprobe)",
 
         "credits_missing": "Hindi makita ang credits file.",
         "credits_error": "Hindi ma-load ang credits file.",
@@ -322,7 +419,8 @@ STRINGS = {
         "browser_lock": "Naka-lock ang browser. Isara ang browser o gumamit ng cookie file.",
         "missing_tools": (
             "Kulang ang mga tool na kailangan: {tools}. I-install ang FFmpeg (kasama ang ffprobe), "
-            "idagdag ang bin folder nito sa PATH, at i-restart ang PYR8 bago mag-convert sa M4A o MP4."
+            "idagdag ang bin folder nito sa PATH, o piliin ang FFmpeg folder sa Mga Advanced na Option, "
+            "pagkatapos ay subukan muling mag-convert sa M4A o MP4."
         ),
         "cookie_warning": "Babala: Hindi ma-load ang browser cookies (posibleng naka-lock ang database): {err}",
         "unexpected_error": "Hindi inaasahang error:\n{err}",
@@ -369,7 +467,8 @@ class DownloadWorker:
     """
 
     def __init__(self, q, lang, links, export_folder, format_type,
-                 cookie_file, browser_name, use_android, proxy_url):
+                 cookie_file, browser_name, use_android, proxy_url,
+                 ffmpeg_dir=""):
         self.q = q
         self.lang = lang
         self.links = links
@@ -379,6 +478,7 @@ class DownloadWorker:
         self.browser_name = browser_name
         self.use_android = use_android
         self.proxy_url = proxy_url
+        self.ffmpeg_dir = ffmpeg_dir
 
     def _emit(self, *message):
         self.q.put(message)
@@ -396,8 +496,10 @@ class DownloadWorker:
                        "unexpected_error", params)
 
     def _run(self):
-        missing = [name for name in ("ffmpeg", "ffprobe") if not shutil.which(name)]
-        if missing:
+        ffmpeg, ffprobe, tool_dir = find_ffmpeg_tools(self.ffmpeg_dir)
+        if not ffmpeg or not ffprobe:
+            missing = [name for name, path in (("ffmpeg", ffmpeg), ("ffprobe", ffprobe))
+                       if not path]
             params = {"tools": ", ".join(missing)}
             self._emit("progress", 0, len(self.links), "missing_tools", params)
             self._emit("finished", 0, len(self.links), None, "missing_tools", params)
@@ -458,6 +560,7 @@ class DownloadWorker:
             "fragment_retries": 10,
             "retries": 10,
             "file_access_retries": 5,
+            "ffmpeg_location": tool_dir,
         }
 
         if self.format_type == "audio":
@@ -473,7 +576,8 @@ class DownloadWorker:
             ydl_opts["merge_output_format"] = "mkv"
             ydl_opts["postprocessors"] = [{
                 "key": "FFmpegVideoConvertor",
-                "preferredformat": "mp4",
+                # yt-dlp's option name is intentionally spelled "preferedformat".
+                "preferedformat": "mp4",
             }]
             ydl_opts["postprocessor_args"] = {
                 "VideoConvertor+ffmpeg_o": [
@@ -612,6 +716,7 @@ class PYR8App(ctk.CTk):
         self.browser_name = browser if browser in BROWSER_NAMES else ""
         self.use_android = bool(cfg.get("use_android", False))
         self.proxy_url = cfg.get("proxy_url", "")
+        self.ffmpeg_dir = cfg.get("ffmpeg_dir", "")
         lang = cfg.get("language", "en")
         self.lang = lang if lang in STRINGS else "en"
 
@@ -624,6 +729,7 @@ class PYR8App(ctk.CTk):
                     "browser_name": self.browser_name,
                     "use_android": self.use_android,
                     "proxy_url": self.proxy_url,
+                    "ffmpeg_dir": self.ffmpeg_dir,
                     "language": self.lang,
                 }, f, indent=2)
         except OSError:
@@ -901,6 +1007,18 @@ class PYR8App(ctk.CTk):
         self.proxy_entry.bind("<FocusOut>", self._on_proxy_commit)
         self.proxy_entry.bind("<Return>", self._on_proxy_commit)
 
+        self.ffmpeg_btn = ctk.CTkButton(
+            self.adv_body, text="", height=32, corner_radius=8, font=F["button"],
+            fg_color=SURFACE_2, hover_color=OVERLAY, text_color=TEXT,
+            command=self.choose_ffmpeg_dir,
+        )
+        self.ffmpeg_btn.pack(fill="x", pady=(8, 2))
+        self.ffmpeg_label = ctk.CTkLabel(
+            self.adv_body, text="", font=F["small"], text_color=SUBTEXT,
+            anchor="w", justify="left", wraplength=390,
+        )
+        self.ffmpeg_label.pack(fill="x", pady=(0, 2))
+
         # ---- Primary action ----------------------------------------
         self.download_btn = ctk.CTkButton(
             self.scroll, text="", height=44, corner_radius=12,
@@ -997,6 +1115,7 @@ class PYR8App(ctk.CTk):
         self._refresh_mode_seg()
         self.proxy_label_w.configure(text=self.t("proxy_label"))
         self.proxy_entry.configure(placeholder_text=self.t("proxy_placeholder"))
+        self.ffmpeg_btn.configure(text=self.t("choose_ffmpeg_btn"))
         self.log_title.configure(text=self.t("log_section"))
         self.copy_log_btn.configure(text=self.t("copy_log_btn"))
         self.credits_btn.configure(text=self.t("credits_btn"))
@@ -1013,6 +1132,12 @@ class PYR8App(ctk.CTk):
         cookie_name = (os.path.basename(self.cookie_file) if self.cookie_file
                        else self.t("state_none"))
         self.cookie_label.configure(text=self.t("cookie_label", name=cookie_name))
+        if self.ffmpeg_dir and os.path.isdir(self.ffmpeg_dir):
+            ffmpeg_name = self.ffmpeg_dir
+        else:
+            _, _, tool_dir = find_ffmpeg_tools(self.ffmpeg_dir)
+            ffmpeg_name = tool_dir or self.t("state_none")
+        self.ffmpeg_label.configure(text=self.t("ffmpeg_label", name=ffmpeg_name))
 
     # ---------------- widget state helpers ----------------
 
@@ -1136,6 +1261,15 @@ class PYR8App(ctk.CTk):
             self.refresh_info_labels()
             self._refresh_browser_combo()
 
+    def choose_ffmpeg_dir(self):
+        initial = self.ffmpeg_dir if os.path.isdir(self.ffmpeg_dir) else None
+        chosen = filedialog.askdirectory(
+            parent=self, title=self.t("dialog_ffmpeg_title"), initialdir=initial)
+        if chosen:
+            self.ffmpeg_dir = os.path.normpath(chosen)
+            self.save_config()
+            self.refresh_info_labels()
+
     def extract_from_clipboard(self):
         try:
             content = self.clipboard_get()
@@ -1197,7 +1331,8 @@ class PYR8App(ctk.CTk):
 
         worker = DownloadWorker(
             self.q, self.lang, links, self.export_folder, self._format_type,
-            self.cookie_file, self.browser_name, self.use_android, self.proxy_url)
+            self.cookie_file, self.browser_name, self.use_android, self.proxy_url,
+            self.ffmpeg_dir)
         threading.Thread(target=worker.run, daemon=True).start()
 
         self._polling = True
@@ -1340,6 +1475,7 @@ def _set_windows_app_id():
 
 def main():
     _set_windows_app_id()
+    refresh_windows_path()
     migrate_legacy_files()
     app = PYR8App()
     app.mainloop()

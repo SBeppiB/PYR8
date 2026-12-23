@@ -27,20 +27,54 @@
 - **Error log** with one-click copy.
 - **Built-in Credits, Update Log and Disclaimer**.
 - **Windowed launcher** (`PYR8.pyw`) with a custom app icon.
+- **One-click Windows installer** — installs to `%LOCALAPPDATA%\Programs\PYR8`,
+  creates Desktop + Start Menu shortcuts, and adds an entry in **Settings → Apps**
+  with a working uninstaller.
 
 ## Requirements
 
 - Windows 10/11 (also runs wherever Python + Tkinter are available)
 - Python 3.10 or newer with Tkinter (included in the python.org installer)
-- [FFmpeg](https://ffmpeg.org/download.html) (`ffmpeg` and `ffprobe` on your `PATH`)
-  — required to convert downloads to M4A/MP4
-- Python packages from `requirements.txt`:
+- [FFmpeg](https://ffmpeg.org/download.html) (`ffmpeg` and `ffprobe`) — required to
+  convert downloads to M4A/MP4. On Windows, `winget install Gyan.FFmpeg` installs
+  both and adds them to `PATH`. PYR8 also auto-detects common install folders
+  (winget, Chocolatey, Scoop, `C:\ffmpeg\bin`, app `bin\`), or you can pick the
+  folder containing `ffmpeg.exe` and `ffprobe.exe` under **Advanced Options →
+  Choose FFmpeg Folder**.
+- Python packages from `requirements.txt` (the installer installs these for you):
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-## Run PYR8
+## Install as a Windows desktop app
+
+Double-click **`install.cmd`** in the project folder, or run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+The installer:
+
+1. Installs the Python dependencies (`customtkinter`, `yt-dlp`).
+2. Copies PYR8 to `%LOCALAPPDATA%\Programs\PYR8`.
+3. Creates **PYR8** shortcuts on your Desktop and in the Start Menu, using the
+   app icon and launching windowed (no console window).
+4. Registers **PYR8 — Powerhouse Music Loader** in **Settings → Apps → Installed
+   apps**, so it can be uninstalled like any other desktop program.
+
+After installation, open PYR8 from the Desktop, Start Menu, or by searching
+**PYR8**. To uninstall, use **Settings → Apps → PYR8 → Uninstall** (or run
+`uninstall.ps1` in the app folder). Your downloaded media and `%APPDATA%\PYR8`
+settings are kept.
+
+> **Note:** On Windows PCs protected by Smart App Control / App Control, unsigned
+> standalone `.exe` bundles are blocked. PYR8 therefore launches through Python's
+> signed windowed runtime, which keeps the app reliable without changing your
+> security settings.
+
+## Run from source
 
 From PowerShell in the project folder:
 
@@ -56,8 +90,7 @@ python PYR8
 ```
 
 You can also double-click **`PYR8.pyw`** in File Explorer to open the app like a
-normal desktop program. For a Start Menu / Desktop shortcut, right-click
-`PYR8.pyw` → **Show more options** → **Send to** → **Desktop (create shortcut)**.
+normal desktop program.
 
 ## Quick Start
 
@@ -84,7 +117,7 @@ these files next to the app; PYR8 copies them over automatically on first run.
 
 | Problem | Fix |
 | --- | --- |
-| `Missing required tools: ffmpeg` / `ffprobe` | Install FFmpeg, add its `bin` folder to `PATH`, then restart PYR8. |
+| `Missing required tools: ffmpeg` / `ffprobe` | Install FFmpeg (`winget install Gyan.FFmpeg`), then relaunch PYR8 — it refreshes `PATH` on startup. You can also pick the folder under **Advanced Options → Choose FFmpeg Folder**. |
 | Browser cookies can't be read | Close the browser, or use **Advanced Options → Choose Cookie File**. |
 | Download fails on a link | Check the URL, try again (PYR8 retries automatically), or set a proxy in Advanced Options. |
 | Window looks blank on first launch | Wait a second for CustomTkinter to draw; make sure `pip install -r requirements.txt` succeeded. |
@@ -95,6 +128,9 @@ these files next to the app; PYR8 copies them over automatically on first run.
 PYR8.py            Main application (CustomTkinter + yt-dlp)
 PYR8.pyw           Windowed launcher (double-click, no console)
 PYR8               Legacy-compatible launcher
+install.cmd        Double-click Windows installer
+install.ps1        Installs PYR8, dependencies, shortcuts, and uninstall entry
+uninstall.ps1      Clean uninstaller (copied into the install folder)
 assets/icon.ico    Windows app icon (multi-size)
 assets/icon.png    Icon preview
 requirements.txt   Python dependencies
