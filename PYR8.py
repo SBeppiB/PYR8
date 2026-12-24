@@ -54,7 +54,7 @@ except ImportError as exc:  # pragma: no cover - helpful startup error
         f"({exc})"
     )
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 APP_ID = "SBeppiB.PYR8"
 
 
@@ -325,74 +325,40 @@ STRINGS = {
         "ytdlp_missing": "yt-dlp is not installed. Run: pip install -r requirements.txt",
         "format_failed": "Download or format conversion failed; see yt-dlp output for details",
 
-        # --- Tooltips, hints and beginner's guide ---
-        "tips_btn": "💡 Tips",
-        "dialog_tips": "PYR8 — Tips & Beginner's Guide",
-        "tip_lang": "Switch the whole app between English and Tagalog.",
-        "tip_url": "Paste a YouTube link here (up to 5 boxes). Playlist links work too!",
-        "tip_extract": "Copy one or more links first, then click here to fill the boxes automatically.",
-        "tip_format": "Audio (M4A) = music only, smaller and faster. Video (MP4) = picture + sound.",
-        "tip_folder": "Where finished files are saved. Click to pick a different folder.",
-        "tip_advanced": "Cookies, browser, proxy and FFmpeg settings. Most people can leave this closed.",
-        "tip_cookie": "For private or age-restricted videos: pick a Netscape cookies.txt file.",
-        "tip_browser": "Use cookies from a signed-in browser. Close the browser first if it is locked.",
-        "tip_mode": "Android mode can get around some desktop restrictions; browser cookies are disabled here.",
-        "tip_proxy": "Optional proxy server, like http://127.0.0.1:8080. Leave blank if you don't need one.",
-        "tip_ffmpeg": "Folder holding ffmpeg.exe and ffprobe.exe. PYR8 usually finds these automatically.",
-        "tip_download": "Start fetching every link you entered. Shortcut: Ctrl+Enter.",
-        "tip_status": "Live progress and friendly messages while PYR8 works.",
-        "tip_log": "Failed downloads are explained here. Click Copy Full Error Log to share them for help.",
-        "tip_tips": "Open the beginner's guide, speed tips and quick answers.",
+        # --- Contextual hover tips (title + short advice next to each feature) ---
+        "tip_lang_title": "Language",
+        "tip_lang_body": "Switch the whole app — including every tip — between English and Tagalog. Your choice is remembered.",
+        "tip_links_title": "Links",
+        "tip_links_body": "Paste 1–5 YouTube links, one per box. Playlist links work too: every video in the playlist is downloaded.",
+        "tip_url_title": "YouTube link",
+        "tip_url_body": "Paste a video or playlist URL here. Up to 5 boxes can be filled at once, or press Ctrl+Enter to start.",
+        "tip_extract_title": "Extract from Clipboard",
+        "tip_extract_body": "Copy one or more links first (one per line), then click here to fill up to 5 boxes automatically.",
+        "tip_format_title": "Choose your format",
+        "tip_format_body": "Audio (M4A) = music only, smaller and much faster. Video (MP4) = picture + sound.",
+        "tip_folder_title": "Save folder",
+        "tip_folder_body": "Where finished files are saved. Click to pick another folder — your choice is remembered.",
+        "tip_advanced_title": "Advanced Options",
+        "tip_advanced_body": "Cookies, browser, proxy and FFmpeg settings. Most people can leave this closed; a proxy or browser cookies can slow downloads down.",
+        "tip_cookie_title": "Cookie file",
+        "tip_cookie_body": "For private or age-restricted videos: pick a Netscape cookies.txt file. Browser cookies cannot be used at the same time.",
+        "tip_browser_title": "Browser cookies",
+        "tip_browser_body": "Use cookies from a signed-in browser. Close that browser first if its cookie database is locked.",
+        "tip_mode_title": "User-agent mode",
+        "tip_mode_body": "Android mode can get around some desktop restrictions, but browser cookies are disabled here. Desktop is the default.",
+        "tip_proxy_title": "Proxy server",
+        "tip_proxy_body": "Optional, like http://127.0.0.1:8080 or socks5://host:port. Skip proxies and VPNs unless you need one — they can slow downloads.",
+        "tip_ffmpeg_title": "FFmpeg folder",
+        "tip_ffmpeg_body": "Folder holding ffmpeg.exe and ffprobe.exe; PYR8 usually finds these automatically. If missing, run winget install Gyan.FFmpeg, then pick its folder here.",
+        "tip_download_title": "Start High-Speed Fetch",
+        "tip_download_body": "Downloads every link you entered. Shortcut: Ctrl+Enter. Audio (M4A) is fastest; PYR8 reuses one connection for the whole batch.",
+        "tip_status_title": "Live progress",
+        "tip_status_body": "Shows what PYR8 is doing right now. Failed links are retried automatically, up to 3 times.",
+        "tip_log_title": "Error Log",
+        "tip_log_body": "Failed downloads are explained here. Click Copy Full Error Log to share the exact message when asking for help.",
         "tip_credits": "See who built PYR8 and the libraries it uses.",
         "tip_update_log": "See what changed in each version of PYR8.",
         "tip_disclaimer": "Important note about rights and responsible use.",
-
-        "hint_hover": "Hover over any button or field for a quick explanation.",
-        "hint_shortcut": "Press Ctrl+Enter to start downloading right away.",
-        "hint_clipboard": "Copy several YouTube links, then click Extract from Clipboard.",
-        "hint_audio": "Audio (M4A) is smaller and finishes much faster than Video.",
-        "hint_language": "Click the 🌐 button anytime to switch English / Tagalog.",
-        "hint_advanced": "Advanced Options are optional — PYR8 works out of the box.",
-        "hint_help": "New here? Click 💡 Tips for a beginner's guide.",
-        "hint_log": "If a link fails, the Error Log explains why — one click copies it.",
-
-        "tips_content": (
-            "💡 PYR8 QUICK GUIDE & TIPS\n"
-            "==========================\n\n"
-            "HOW TO DOWNLOAD (4 EASY STEPS)\n"
-            "1. Copy a YouTube link (or several, one per line).\n"
-            "2. Paste it into box 1, or click 'Extract from Clipboard'\n"
-            "   to fill up to 5 boxes at once.\n"
-            "3. Pick Audio (M4A) for music only, or Video (MP4) for\n"
-            "   picture + sound.\n"
-            "4. Click 'Start High-Speed Fetch' (or press Ctrl+Enter).\n\n"
-            "GOOD TO KNOW\n"
-            "- Hover your mouse over any button or box to see what it does.\n"
-            "- Choose a folder first if you want files somewhere other than\n"
-            "  your Downloads folder. The choice is remembered.\n"
-            "- Paste a playlist link to download every video in that playlist.\n"
-            "- Click the 🌐 button at the top right to switch to Tagalog.\n"
-            "- Your folder, language and advanced settings save automatically.\n\n"
-            "SPEED TIPS\n"
-            "- Audio (M4A) is smaller and much faster than Video (MP4).\n"
-            "- PYR8 reuses one connection for all links and stream-copies\n"
-            "  MP4 files instead of slowly re-encoding them.\n"
-            "- A strong Wi-Fi or wired connection helps most. Skip proxies\n"
-            "  and VPNs unless you actually need them.\n"
-            "- Leave Advanced Options closed unless a download needs them;\n"
-            "  a proxy or browser cookies can slow things down.\n\n"
-            "IF SOMETHING GOES WRONG\n"
-            "- PYR8 retries failed links automatically.\n"
-            "- Private or age-restricted videos: open Advanced Options and\n"
-            "  pick a cookie file or your signed-in browser (close it first).\n"
-            "- FFmpeg missing? Install it with: winget install Gyan.FFmpeg,\n"
-            "  then pick its folder under Advanced Options.\n"
-            "- Still stuck? Check the Error Log at the bottom and click\n"
-            "  'Copy Full Error Log' to share the exact message.\n\n"
-            "SHORTCUTS\n"
-            "- Ctrl+Enter : Start download\n"
-            "- Esc        : Close a pop-up window"
-        ),
     },
     "tl": {
         "window_title": "PYR8 — Mabisang Music Loader",
@@ -497,89 +463,42 @@ STRINGS = {
         "ytdlp_missing": "Hindi naka-install ang yt-dlp. Patakbuhin: pip install -r requirements.txt",
         "format_failed": "Bigo ang download o pag-convert ng format; tingnan ang output ng yt-dlp",
 
-        # --- Mga Tooltip, Paalala at Gabay para sa Baguhan ---
-        "tips_btn": "💡 Mga Tips",
-        "dialog_tips": "PYR8 — Mga Tips at Gabay para sa Baguhan",
-        "tip_lang": "Binabago ang buong app sa pagitan ng English at Tagalog.",
-        "tip_url": "Ilagay ang YouTube link dito (hanggang 5 kahon). Gumaana rin ang playlist link!",
-        "tip_extract": "Kumopya muna ng isa o higit pang link, pagkatapos ay i-click ito para awtomatikong mapuno.",
-        "tip_format": "Audio (M4A) = musika lang, mas maliit at mas mabilis. Video (MP4) = larawan + tunog.",
-        "tip_folder": "Kung saan ise-save ang mga file. I-click para pumili ng ibang folder.",
-        "tip_advanced": "Mga setting para sa cookies, browser, proxy at FFmpeg. Karaniwan hindi ito kailangan.",
-        "tip_cookie": "Para sa pribado o may age restriction na video: pumili ng Netscape cookies.txt file.",
-        "tip_browser": "Gumamit ng cookies mula sa naka-log-in na browser. Isara muna ang browser kung naka-lock.",
-        "tip_mode": "Ang Android mode ay makakalampas sa ilang limitasyon; hindi gagana ang browser cookies dito.",
-        "tip_proxy": "Opsyonang proxy server, hal. http://127.0.0.1:8080. Iwanang blangko kung hindi kailangan.",
-        "tip_ffmpeg": "Folder na may ffmpeg.exe at ffprobe.exe. Karaniwang nakikita ito ng PYR8 nang awtomatiko.",
-        "tip_download": "Simulan ang pag-download ng lahat ng nailagay na link. Shortcut: Ctrl+Enter.",
-        "tip_status": "Live na progreso at mensahe habang nagtatrabaho ang PYR8.",
-        "tip_log": "Dito lumalabas ang paliwanag ng mga bigong download. I-click ang Copy Full Error Log para ibahagi.",
-        "tip_tips": "Buksan ang gabay para sa baguhan, mga tips sa bilis at mabilis na sagot.",
+        # --- Mga Contextual na Hover Tips (pamagat + maikling payo) ---
+        "tip_lang_title": "Wika",
+        "tip_lang_body": "Binabago ang buong app — pati ang lahat ng tips — sa pagitan ng English at Tagalog. Matatandaan ang pinili mo.",
+        "tip_links_title": "Mga Link",
+        "tip_links_body": "I-paste ang 1–5 YouTube link, isa bawat kahon. Gumaana rin ang playlist link — ma-download ang lahat ng video doon.",
+        "tip_url_title": "YouTube link",
+        "tip_url_body": "I-paste dito ang video o playlist URL. Hanggang 5 kahon ang maaaring punuin, o pindutin ang Ctrl+Enter para magsimula.",
+        "tip_extract_title": "Kunin mula sa Clipboard",
+        "tip_extract_body": "Kumopya muna ng isa o higit pang link (isa bawat linya), pagkatapos ay i-click ito para awtomatikong mapuno ang hanggang 5 kahon.",
+        "tip_format_title": "Piliin ang format",
+        "tip_format_body": "Audio (M4A) = musika lang, mas maliit at mas mabilis. Video (MP4) = larawan + tunog.",
+        "tip_folder_title": "Folder ng pag-save",
+        "tip_folder_body": "Kung saan ise-save ang mga tapos na file. I-click para pumili ng ibang folder — matatandaan ang pinili mo.",
+        "tip_advanced_title": "Mga Advanced na Option",
+        "tip_advanced_body": "Mga setting para sa cookies, browser, proxy at FFmpeg. Karaniwang maaaring nakasara ito; ang proxy o browser cookies ay maaaring magpabagal.",
+        "tip_cookie_title": "Cookie file",
+        "tip_cookie_body": "Para sa pribado o may age restriction na video: pumili ng Netscape cookies.txt file. Hindi maaaring gamitin ang browser cookies nang sabay.",
+        "tip_browser_title": "Browser cookies",
+        "tip_browser_body": "Gumamit ng cookies mula sa naka-log-in na browser. Isara muna ang browser kung naka-lock ang database nito.",
+        "tip_mode_title": "Mode ng user-agent",
+        "tip_mode_body": "Ang Android mode ay makakalampas sa ilang limitasyon ng desktop, ngunit hindi gagana ang browser cookies dito. Default ang Desktop.",
+        "tip_proxy_title": "Proxy server",
+        "tip_proxy_body": "Opsyonal, hal. http://127.0.0.1:8080 o socks5://host:port. Iwasan ang proxy at VPN maliban kung kailangan — maaaring magpabagal ito.",
+        "tip_ffmpeg_title": "Folder ng FFmpeg",
+        "tip_ffmpeg_body": "Folder na may ffmpeg.exe at ffprobe.exe; karaniwang nakikita ito ng PYR8 nang awtomatiko. Kung kulang, patakbuhin ang winget install Gyan.FFmpeg, pagkatapos ay piliin ang folder nito dito.",
+        "tip_download_title": "Simulan ang Mabilis na Download",
+        "tip_download_body": "I-da-download ang lahat ng nailagay na link. Shortcut: Ctrl+Enter. Ang Audio (M4A) ang pinakamabilis; muling ginagamit ng PYR8 ang iisang koneksyon para sa lahat.",
+        "tip_status_title": "Live na progreso",
+        "tip_status_body": "Ipinapakita ang ginagawa ng PYR8 sa kasalukuyan. Awtomatikong inuulit ang mga bigong link, hanggang 3 beses.",
+        "tip_log_title": "Error Log",
+        "tip_log_body": "Dito lumalabas ang paliwanag ng mga bigong download. I-click ang Kopyahin ang Buong Error Log para ibahagi ang eksaktong mensahe.",
         "tip_credits": "Tingnan ang gumawa ng PYR8 at mga library na ginamit nito.",
         "tip_update_log": "Tingnan ang mga pagbabago sa bawat bersyon ng PYR8.",
         "tip_disclaimer": "Mahalagang paalala tungkol sa karapatan at tamang paggamit.",
-
-        "hint_hover": "I-hover ang mouse sa anumang button o kahon para sa paliwanag.",
-        "hint_shortcut": "Pindutin ang Ctrl+Enter para agad magsimulang mag-download.",
-        "hint_clipboard": "Kumopya ng ilang YouTube link, pagkatapos ay i-click ang Kunin mula sa Clipboard.",
-        "hint_audio": "Ang Audio (M4A) ay mas maliit at mas mabilis matapos kaysa Video.",
-        "hint_language": "I-click ang 🌐 button anumang oras para lumipat ng English / Tagalog.",
-        "hint_advanced": "Opsyon lang ang Mga Advanced na Option — gumagana agad ang PYR8.",
-        "hint_help": "Baguhan ka? I-click ang 💡 Mga Tips para sa gabay.",
-        "hint_log": "Kung bigo ang link, ipapaliwanag ng Error Log — isang click lang para kopyahin.",
-
-        "tips_content": (
-            "💡 MABILIS NA GABAY AT MGA TIPS SA PYR8\n"
-            "=====================================\n\n"
-            "PAANO MAG-DOWNLOAD (4 MADALING HAKBANG)\n"
-            "1. Kumopya ng YouTube link (o ilan, isang linya bawat isa).\n"
-            "2. I-paste sa kahon 1, o i-click ang 'Kunin mula sa Clipboard'\n"
-            "   para mapuno ang hanggang 5 kahon nang sabay.\n"
-            "3. Piliin ang Audio (M4A) para sa musika lang, o Video (MP4)\n"
-            "   para sa larawan + tunog.\n"
-            "4. I-click ang 'Simulan ang Mabilis na Download' (o Ctrl+Enter).\n\n"
-            "MGA DAPAT MALAMAN\n"
-            "- I-hover ang mouse sa anumang button o kahon para malaman kung\n"
-            "  ano ang ginagawa nito.\n"
-            "- Pumili muna ng folder kung hindi mo gustong mapunta sa Downloads.\n"
-            "  Matatandaan ang pinili mo.\n"
-            "- I-paste ang playlist link para makuha ang lahat ng video doon.\n"
-            "- I-click ang 🌐 sa kanang itaas para lumipat sa English.\n"
-            "- Awtomatikong na-save ang folder, wika at advanced settings.\n\n"
-            "MGA TIPS PARA SA BILIS\n"
-            "- Mas maliit at mas mabilis ang Audio (M4A) kaysa Video (MP4).\n"
-            "- Muling ginagamit ng PYR8 ang iisang koneksyon para sa lahat\n"
-            "  ng link at nagko-copy ng MP4 nang hindi muling nag-e-encode.\n"
-            "- Malakas na Wi-Fi o koneksyong may cable ang pinaka-epektibo.\n"
-            "  Iwasan ang proxy at VPN maliban na lang kung kailangan mo.\n"
-            "- Hayaang nakasara ang Advanced Options kung hindi kailangan;\n"
-            "  ang proxy o browser cookies ay maaaring magpabagal.\n\n"
-            "KUNG MAY PROBLEMA\n"
-            "- Awtomatikong inuulit ng PYR8 ang mga bigong link.\n"
-            "- Pribado o may age restriction? Buksan ang Advanced Options,\n"
-            "  pagkatapos ay pumili ng cookie file o ng naka-log-in na browser (isara muna).\n"
-            "- Kulang ang FFmpeg? I-install: winget install Gyan.FFmpeg,\n"
-            "  pagkatapos ay piliin ang folder nito sa Advanced Options.\n"
-            "- Hindi pa rin gumana? Tingnan ang Error Log sa ibaba at i-click\n"
-            "  ang 'Kopyahin ang Buong Error Log' para ibahagi ang mensahe.\n\n"
-            "MGA SHORTCUT\n"
-            "- Ctrl+Enter : Simulan ang download\n"
-            "- Esc        : Isara ang pop-up window"
-        ),
     },
 }
-
-HINT_KEYS = (
-    "hint_hover",
-    "hint_shortcut",
-    "hint_clipboard",
-    "hint_audio",
-    "hint_language",
-    "hint_advanced",
-    "hint_help",
-    "hint_log",
-)
-
 
 def translate(lang: str, key: str, **params) -> str:
     """Look up a translated string, falling back to English."""
@@ -607,33 +526,51 @@ def format_update_log(data, lang: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# Hover tooltips (lightweight, themed, no focus stealing)
+# Contextual hover tips (placed beside each feature; keyboard/touch friendly)
 # --------------------------------------------------------------------------
 class ToolTip:
-    """Show a short, friendly explanation when the pointer rests on a widget."""
+    """Show a titled, short explanation next to a feature when hovered or focused.
 
-    def __init__(self, widget, text: str = "", delay: int = 350,
-                 wraplength: int = 270):
+    side="right" puts the tip beside a help badge (to the right or left if the
+    screen edge is near); side="below" centers it under a wide control.
+    Tips never take focus, and can be pinned with a click for touch users.
+    """
+
+    _all = []
+
+    def __init__(self, widget, title: str = "", text: str = "",
+                 delay: int = 280, wraplength: int = 290, side: str = "right"):
         self.widget = widget
+        self.title = title
         self.text = text
         self.delay = delay
         self.wraplength = wraplength
+        self.side = side
         self._window = None
+        self._title_label = None
         self._label = None
         self._after_id = None
+        self._pinned = False
+        ToolTip._all.append(self)
         try:
             widget.bind("<Enter>", self._schedule, add="+")
             widget.bind("<Leave>", self.hide, add="+")
+            widget.bind("<FocusIn>", self._schedule, add="+")
+            widget.bind("<FocusOut>", self.hide, add="+")
             widget.bind("<ButtonPress>", self.hide, add="+")
             widget.bind("<MouseWheel>", self.hide, add="+")
+            widget.bind("<Escape>", self.hide, add="+")
         except (NotImplementedError, TypeError):
             pass
 
-    def set_text(self, text: str):
-        """Update the tip text (used when switching languages)."""
-        self.text = text
+    def set_text(self, title: str, text: str):
+        """Update the tip (used when switching languages)."""
+        self.title, self.text = title, text
         if self._window is not None and self._window.winfo_exists():
-            self._label.configure(text=text)
+            if self._title_label is not None:
+                self._title_label.configure(text=title)
+            if self._label is not None:
+                self._label.configure(text=text)
             self._position()
 
     def _schedule(self, event=None):
@@ -651,10 +588,11 @@ class ToolTip:
                 pass
             self._after_id = None
 
-    def show(self):
+    def show(self, pinned: bool = False):
         self._after_id = None
-        if not self.text or not self.widget.winfo_exists():
+        if not (self.title or self.text) or not self.widget.winfo_exists():
             return
+        self._pinned = pinned
         if self._window is None or not self._window.winfo_exists():
             win = tk.Toplevel(self.widget)
             win.withdraw()
@@ -662,15 +600,27 @@ class ToolTip:
             win.attributes("-topmost", True)
             frame = tk.Frame(win, bg=OVERLAY, padx=1, pady=1)
             frame.pack(fill="both", expand=True)
+            body = tk.Frame(frame, bg=SURFACE, padx=11, pady=8)
+            body.pack(fill="both", expand=True)
+            if self.title:
+                self._title_label = tk.Label(
+                    body, text=self.title, bg=SURFACE, fg=YELLOW,
+                    font=("Segoe UI", 10, "bold"), justify="left",
+                    wraplength=self.wraplength, padx=0, pady=(0, 3),
+                )
+                self._title_label.pack(anchor="w")
             self._label = tk.Label(
-                frame, text=self.text, bg=SURFACE, fg=TEXT,
+                body, text=self.text, bg=SURFACE, fg=TEXT,
                 font=("Segoe UI", 10), justify="left",
-                wraplength=self.wraplength, padx=10, pady=6,
+                wraplength=self.wraplength, padx=0, pady=0,
             )
-            self._label.pack()
+            self._label.pack(anchor="w")
             self._window = win
         else:
-            self._label.configure(text=self.text)
+            if self._title_label is not None:
+                self._title_label.configure(text=self.title)
+            if self._label is not None:
+                self._label.configure(text=self.text)
         self._position()
 
     def _position(self):
@@ -679,25 +629,45 @@ class ToolTip:
             return
         win.update_idletasks()
         w, h = win.winfo_reqwidth(), win.winfo_reqheight()
-        x = self.widget.winfo_rootx() + (self.widget.winfo_width() - w) // 2
-        y = self.widget.winfo_rooty() + self.widget.winfo_height() + 6
+        wx, wy = self.widget.winfo_rootx(), self.widget.winfo_rooty()
+        ww, wh = self.widget.winfo_width(), self.widget.winfo_height()
         screen_w = self.widget.winfo_screenwidth()
         screen_h = self.widget.winfo_screenheight()
-        x = max(4, min(x, screen_w - w - 4))
-        if y + h > screen_h - 4:
-            y = max(4, self.widget.winfo_rooty() - h - 6)
+        margin = 6
+        if self.side == "right":
+            x = wx + ww + 8
+            if x + w > screen_w - margin:
+                x = wx - w - 8
+            y = wy + (wh - h) // 2
+        else:
+            x = wx + (ww - w) // 2
+            y = wy + wh + 6
+            if y + h > screen_h - margin:
+                y = wy - h - 6
+        x = max(margin, min(x, screen_w - w - margin))
+        y = max(margin, min(y, screen_h - h - margin))
         win.geometry(f"+{x}+{y}")
         win.deiconify()
 
-    def hide(self, event=None):
+    def hide(self, event=None, force: bool = False):
         self._cancel()
+        if self._pinned and not force:
+            return
+        self._pinned = False
         if self._window is not None:
             try:
                 self._window.destroy()
             except Exception:
                 pass
             self._window = None
+            self._title_label = None
             self._label = None
+
+    @classmethod
+    def hide_all(cls, force: bool = True):
+        """Dismiss every open tip (e.g. on click, Escape or window close)."""
+        for tip in list(cls._all):
+            tip.hide(force=force)
 
 
 # --------------------------------------------------------------------------
@@ -934,8 +904,6 @@ class PYR8App(ctk.CTk):
         self._log_params = {}
         self._log_raw = ""
         self._tooltips = []
-        self._tip_index = 0
-        self._tip_id = None
 
         self._load_config()
         self._build_ui()
@@ -1035,10 +1003,10 @@ class PYR8App(ctk.CTk):
                     "timestamp": "2026-12-24T00:00:00.000000",
                     "version": VERSION,
                     "features": [
-                        "Much faster downloads: stream-copy MP4 instead of re-encoding",
-                        "Reused download connection, larger buffers and shorter waits",
-                        "Hover tooltips on every control (English / Tagalog)",
-                        "Built-in Tips & Beginner's Guide plus rotating quick hints",
+                        "Contextual hover tips placed next to each feature (title + short advice)",
+                        "Bilingual tips (English / Tagalog) that switch with the app language",
+                        "Keyboard-focus and touch-friendly tooltips that never steal focus",
+                        "Removed the separate tips dialog and rotating hint bar",
                     ],
                 },
             ]
@@ -1058,7 +1026,6 @@ class PYR8App(ctk.CTk):
 
         if os.path.isfile(ICON_PATH):
             self.after(200, self._apply_icon)
-        self._rotate_tip()
 
     def _apply_icon(self):
         try:
@@ -1076,14 +1043,13 @@ class PYR8App(ctk.CTk):
 
     def _on_close(self):
         self._polling = False
-        for timer in (self._poll_id, self._tip_id):
+        for timer in (self._poll_id,):
             try:
                 if timer:
                     self.after_cancel(timer)
             except Exception:
                 pass
-        for tip, _, _ in self._tooltips:
-            tip.hide()
+        ToolTip.hide_all()
         self.destroy()
 
     def report_callback_exception(self, exc, val, tb):
@@ -1095,10 +1061,13 @@ class PYR8App(ctk.CTk):
 
     # ---------------- UI ----------------
 
-    def _tooltip(self, widget, key: str, **params):
-        """Attach a translatable hover tooltip to a widget."""
-        tip = ToolTip(widget)
-        self._tooltips.append((tip, key, params))
+    def _tooltip(self, widget, body_key: str, title_key: str = None,
+                 **params):
+        """Attach a translatable hover tooltip (title + body) to a widget."""
+        title = self.t(title_key, **params) if title_key else ""
+        text = self.t(body_key, **params)
+        tip = ToolTip(widget, title=title, text=text)
+        self._tooltips.append((tip, title_key, body_key, params))
         return tip
 
     def _build_ui(self):
@@ -1333,22 +1302,9 @@ class PYR8App(ctk.CTk):
         self.log_textbox.pack(fill="x", padx=10, pady=(0, 8))
         self.log_textbox.configure(state="disabled")
 
-        # ---- Rotating quick hint ------------------------------------
-        self.tip_label = ctk.CTkLabel(
-            self.scroll, text="", font=F["small"], text_color=YELLOW,
-            anchor="w", justify="left", wraplength=440,
-        )
-        self.tip_label.pack(fill="x", padx=14, pady=(0, 6))
-
         # ---- Footer -------------------------------------------------
         footer = ctk.CTkFrame(self.scroll, fg_color="transparent")
         footer.pack(fill="x", padx=10, pady=(0, 6))
-        self.tips_btn = ctk.CTkButton(
-            footer, text="", height=30, corner_radius=8, font=F["small_bold"],
-            fg_color="transparent", hover_color=SURFACE_2, text_color=YELLOW,
-            command=self.show_tips,
-        )
-        self.tips_btn.pack(side="left", fill="x", expand=True, padx=(0, 4))
         self.credits_btn = ctk.CTkButton(
             footer, text="", height=30, corner_radius=8, font=F["small_bold"],
             fg_color="transparent", hover_color=SURFACE_2, text_color=SUBTEXT,
@@ -1368,25 +1324,25 @@ class PYR8App(ctk.CTk):
         )
         self.disclaimer_btn.pack(side="left", fill="x", expand=True, padx=(4, 0))
 
-        # ---- Hover tooltips -----------------------------------------
-        self._tooltip(self.lang_btn, "tip_lang")
+        # ---- Hover tooltips (tips placed beside each feature) -------
+        self._tooltip(self.lang_btn, "tip_lang_body", "tip_lang_title")
+        self._tooltip(self.links_title, "tip_links_body", "tip_links_title")
         for entry in self.url_entries:
-            self._tooltip(entry, "tip_url")
-        self._tooltip(self.extract_btn, "tip_extract")
-        self._tooltip(self.fmt_row, "tip_format")
-        self._tooltip(self.folder_btn, "tip_folder")
-        self._tooltip(self.folder_label, "tip_folder")
-        self._tooltip(self.adv_btn, "tip_advanced")
-        self._tooltip(self.cookie_btn, "tip_cookie")
-        self._tooltip(self.browser_combo, "tip_browser")
-        self._tooltip(self.mode_row, "tip_mode")
-        self._tooltip(self.proxy_entry, "tip_proxy")
-        self._tooltip(self.ffmpeg_btn, "tip_ffmpeg")
-        self._tooltip(self.download_btn, "tip_download")
-        self._tooltip(self.status_label, "tip_status")
-        self._tooltip(self.copy_log_btn, "tip_log")
-        self._tooltip(self.log_textbox, "tip_log")
-        self._tooltip(self.tips_btn, "tip_tips")
+            self._tooltip(entry, "tip_url_body", "tip_url_title")
+        self._tooltip(self.extract_btn, "tip_extract_body", "tip_extract_title")
+        self._tooltip(self.fmt_row, "tip_format_body", "tip_format_title")
+        self._tooltip(self.folder_btn, "tip_folder_body", "tip_folder_title")
+        self._tooltip(self.folder_label, "tip_folder_body", "tip_folder_title")
+        self._tooltip(self.adv_btn, "tip_advanced_body", "tip_advanced_title")
+        self._tooltip(self.cookie_btn, "tip_cookie_body", "tip_cookie_title")
+        self._tooltip(self.browser_combo, "tip_browser_body", "tip_browser_title")
+        self._tooltip(self.mode_row, "tip_mode_body", "tip_mode_title")
+        self._tooltip(self.proxy_entry, "tip_proxy_body", "tip_proxy_title")
+        self._tooltip(self.ffmpeg_btn, "tip_ffmpeg_body", "tip_ffmpeg_title")
+        self._tooltip(self.download_btn, "tip_download_body", "tip_download_title")
+        self._tooltip(self.status_label, "tip_status_body", "tip_status_title")
+        self._tooltip(self.copy_log_btn, "tip_log_body", "tip_log_title")
+        self._tooltip(self.log_textbox, "tip_log_body", "tip_log_title")
         self._tooltip(self.credits_btn, "tip_credits")
         self._tooltip(self.update_log_btn, "tip_update_log")
         self._tooltip(self.disclaimer_btn, "tip_disclaimer")
@@ -1424,30 +1380,17 @@ class PYR8App(ctk.CTk):
         self.ffmpeg_btn.configure(text=self.t("choose_ffmpeg_btn"))
         self.log_title.configure(text=self.t("log_section"))
         self.copy_log_btn.configure(text=self.t("copy_log_btn"))
-        self.tips_btn.configure(text=self.t("tips_btn"))
         self.credits_btn.configure(text=self.t("credits_btn"))
         self.update_log_btn.configure(text=self.t("update_log_btn"))
         self.disclaimer_btn.configure(text=self.t("disclaimer_btn"))
-        for tip, tip_key, tip_params in self._tooltips:
-            tip.set_text(self.t(tip_key, **tip_params))
-        self._render_tip()
+        for tip, title_key, body_key, tip_params in self._tooltips:
+            title = self.t(title_key, **tip_params) if title_key else ""
+            tip.set_text(title, self.t(body_key, **tip_params))
         self.refresh_info_labels()
         self._refresh_download_btn()
         self._render_status()
         if not self._downloading:
             self._render_log()
-
-    def _render_tip(self):
-        key = HINT_KEYS[self._tip_index % len(HINT_KEYS)]
-        self.tip_label.configure(text=f"💡 {self.t(key)}")
-
-    def _rotate_tip(self):
-        self._tip_id = None
-        if not self.winfo_exists():
-            return
-        self._tip_index = (self._tip_index + 1) % len(HINT_KEYS)
-        self._render_tip()
-        self._tip_id = self.after(9000, self._rotate_tip)
 
     def refresh_info_labels(self):
         self.folder_label.configure(text=self.t("path_label", path=self.export_folder))
@@ -1784,13 +1727,6 @@ class PYR8App(ctk.CTk):
     def show_disclaimer(self):
         messagebox.showwarning(self.t("dialog_disclaimer"),
                                self.t("disclaimer_text"), parent=self)
-
-    def show_tips(self):
-        self._show_text_dialog(
-            self.t("dialog_tips"), self.t("tips_content"),
-            font=self._fonts["body"], size=(620, 540),
-        )
-
 
 def _set_windows_app_id():
     """Group the taskbar button under PYR8 and use its own icon."""
