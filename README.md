@@ -1,165 +1,61 @@
-<p align="center">
-  <img src="assets/icon.png" alt="PYR8 icon" width="112">
-</p>
+---
+aliases: ["PYR8 Vault", "Vault Hub", "MOC"]
+tags: [vault, hub, moc, pyr8]
+created: 2026-12-24
+updated: 2026-12-24
+status: evergreen
+type: moc
+---
 
-<h1 align="center">PYR8 — Powerhouse Music Loader</h1>
+# PYR8 — Second Brain / Obsidian Vault
 
-<p align="center">
-  A friendly Windows desktop app for saving YouTube audio (M4A) and video (MP4),
-  with an English ↔ Tagalog language toggle.
-</p>
+**PYR8 — Powerhouse Music Loader** is a friendly Windows desktop app for downloading YouTube audio (M4A) and video (MP4), with an English ↔ Tagalog language toggle. Built on CustomTkinter + yt-dlp.
+
+This vault is the living second brain for the PYR8 project. Everything about the app — installation, usage, features, hover tooltips, configuration, troubleshooting, credits, and developer notes — lives here.
 
 ---
 
-## Features
+## 🗺️ Map of Content
 
-- **Simple, modern desktop UI** built with CustomTkinter (rounded cards, clear
-  sections, progress bar and live status).
-- **English ↔ Tagalog switch** — one click on the 🌐 button translates the whole
-  interface and remembers your choice.
-- **Audio (M4A) or Video (MP4)** output.
-- **Up to 5 links at once**, or auto-fill them straight from your clipboard.
-- **Collapsible Advanced Options** (out of the way until you need them):
-  - Cookie file or browser cookies (Chrome, Firefox, Edge, Brave, Opera, Vivaldi)
-  - Desktop / Android user-agent mode
-  - Proxy support (`http://`, `socks5://`, …)
-- **Live progress bar and status line**, with retry handling and friendly errors.
-- **Faster fetching**: prefers native MP4 and stream-copies instead of slowly
-  re-encoding video, reuses one download connection for the whole batch, uses
-  larger buffers and 8 concurrent fragments, and keeps waits between links short.
-- **Contextual hover tips** on every button and field (English ↔ Tagalog): a
-  short titled tip appears right next to each feature on hover or keyboard
-  focus, so help stays beside what it explains.
-- **Bilingual tips**: every tip switches with the app language — no separate
-  guide or rotating hint bar needed.
-- **Error log** with one-click copy.
-- **Built-in Credits, Update Log and Disclaimer**.
-- **Windowed launcher** (`PYR8.pyw`) with a custom app icon.
-- **One-click Windows installer** — installs to `%LOCALAPPDATA%\Programs\PYR8`,
-  creates Desktop + Start Menu shortcuts, and adds an entry in **Settings → Apps**
-  with a working uninstaller.
+| Area | Notes |
+|------|-------|
+| [[00 Inbox\|Inbox]] | Fleeting notes and quick captures |
+| [[01 Projects\|Projects]] | Active projects (PYR8 App v1.3.0) |
+| [[02 Areas\|Areas]] | Ongoing responsibilities (maintenance, releases, dependencies) |
+| [[03 Resources\|Resources]] | Reference docs — app overview, installation, usage, features, tooltips, config, troubleshooting |
+| [[04 Archives\|Archives]] | Completed or inactive items |
 
-## Requirements
+---
 
-- Windows 10/11 (also runs wherever Python + Tkinter are available)
-- Python 3.10 or newer with Tkinter (included in the python.org installer)
-- [FFmpeg](https://ffmpeg.org/download.html) (`ffmpeg` and `ffprobe`) — required to
-  convert downloads to M4A/MP4. On Windows, `winget install Gyan.FFmpeg` installs
-  both and adds them to `PATH`. PYR8 also auto-detects common install folders
-  (winget, Chocolatey, Scoop, `C:\ffmpeg\bin`, app `bin\`), or you can pick the
-  folder containing `ffmpeg.exe` and `ffprobe.exe` under **Advanced Options →
-  Choose FFmpeg Folder**.
-- Python packages from `requirements.txt` (the installer installs these for you):
+## 📚 Resources (App Documentation)
 
-```powershell
-pip install -r requirements.txt
-```
+- [[Resources/App Overview]] — What PYR8 is, tech stack, version, design principles
+- [[Resources/Installation]] — How to install PYR8 on Windows, dependencies, installer
+- [[Resources/Usage Guide]] — Step-by-step how to use the app
+- [[Resources/Features]] — Detailed feature list
+- [[Resources/Hover Tooltips]] — Contextual hover tip system (English + Tagalog)
+- [[Resources/Configuration]] — Settings, config file, FFmpeg, cookies, proxy
+- [[Resources/Troubleshooting]] — Common problems and fixes
+- [[Resources/Credits & Update Log]] — Version history and credits
+- [[Resources/Disclaimer]] — Copyright and responsible use
+- [[Resources/Developer Notes]] — Code architecture, how things work under the hood
+- [[Resources/File Structure]] — Every file and folder in the project
 
-## Install as a Windows desktop app
+---
 
-Double-click **`install.cmd`** in the project folder, or run:
+## 🚀 Quick Links
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1
-```
+- **Run from source:** `python PYR8.py` (console) or `pythonw PYR8.pyw` (windowed)
+- **Install on Windows:** Double-click `install.cmd` or run `install.ps1`
+- **Config file:** `%APPDATA%\PYR8\downloader_config.txt`
+- **Requirements:** `customtkinter>=5.2.2`, `yt-dlp>=2025.1.1`, FFmpeg
 
-The installer:
+---
 
-1. Installs the Python dependencies (`customtkinter`, `yt-dlp`).
-2. Copies PYR8 to `%LOCALAPPDATA%\Programs\PYR8`.
-3. Creates **PYR8** shortcuts on your Desktop and in the Start Menu, using the
-   app icon and launching windowed (no console window).
-4. Registers **PYR8 — Powerhouse Music Loader** in **Settings → Apps → Installed
-   apps**, so it can be uninstalled like any other desktop program.
+## 🏷️ Tags
 
-After installation, open PYR8 from the Desktop, Start Menu, or by searching
-**PYR8**. To uninstall, use **Settings → Apps → PYR8 → Uninstall** (or run
-`uninstall.ps1` in the app folder). Your downloaded media and `%APPDATA%\PYR8`
-settings are kept.
+#pyr8 #app #documentation #hover-tooltips #customtkinter #yt-dlp
 
-> **Note:** On Windows PCs protected by Smart App Control / App Control, unsigned
-> standalone `.exe` bundles are blocked. PYR8 therefore launches through Python's
-> signed windowed runtime, which keeps the app reliable without changing your
-> security settings.
+---
 
-## Run from source
-
-From PowerShell in the project folder:
-
-```powershell
-# Console launch
-python PYR8.py
-
-# Windowed launch (no console)
-pythonw PYR8.pyw
-
-# Legacy command still works
-python PYR8
-```
-
-You can also double-click **`PYR8.pyw`** in File Explorer to open the app like a
-normal desktop program.
-
-## Quick Start
-
-1. **Paste links** into the numbered boxes (or click **📋 Extract from Clipboard**).
-2. Pick **Audio (M4A)** or **Video (MP4)**.
-3. Choose a **folder** (defaults to your `Downloads` folder).
-4. Click **⬇ Start High-Speed Fetch** and watch the progress bar.
-5. To switch languages, click the **🌐 Tagalog / 🌐 English** button in the top-right.
-
-`Ctrl+Enter` starts a download. Advanced settings are saved automatically.
-
-> **New to PYR8?** Hover over any button or field for a short explanation that
-> appears right next to it (also available in Tagalog). For the fastest results,
-> pick **Audio (M4A)** for music and leave Advanced Options closed unless a
-> download needs them.
-
-## Where settings are stored
-
-Your folder, language and advanced options live in:
-
-```
-%APPDATA%\PYR8\downloader_config.txt
-```
-
-Credits and the update log are stored in the same folder. Older versions kept
-these files next to the app; PYR8 copies them over automatically on first run.
-
-## Troubleshooting
-
-| Problem | Fix |
-| --- | --- |
-| `Missing required tools: ffmpeg` / `ffprobe` | Install FFmpeg (`winget install Gyan.FFmpeg`), then relaunch PYR8 — it refreshes `PATH` on startup. You can also pick the folder under **Advanced Options → Choose FFmpeg Folder**. |
-| Browser cookies can't be read | Close the browser, or use **Advanced Options → Choose Cookie File**. |
-| Download fails on a link | Check the URL, try again (PYR8 retries automatically), or set a proxy in Advanced Options. |
-| Window looks blank on first launch | Wait a second for CustomTkinter to draw; make sure `pip install -r requirements.txt` succeeded. |
-
-## Project Structure
-
-```
-PYR8.py            Main application (CustomTkinter + yt-dlp)
-PYR8.pyw           Windowed launcher (double-click, no console)
-PYR8               Legacy-compatible launcher
-install.cmd        Double-click Windows installer
-install.ps1        Installs PYR8, dependencies, shortcuts, and uninstall entry
-uninstall.ps1      Clean uninstaller (copied into the install folder)
-assets/icon.ico    Windows app icon (multi-size)
-assets/icon.png    Icon preview
-requirements.txt   Python dependencies
-```
-
-## Disclaimer
-
-PYR8 is a general-purpose media downloading utility. Users are responsible for
-ensuring they have the necessary rights, permissions, or licenses before
-downloading any content. Developers do not encourage unauthorized copying or
-distribution of copyrighted material. Use must comply with applicable laws and
-third-party platform terms. The full disclaimer is available inside the app.
-
-## Credits
-
-- **Developer:** SBeppiB
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) for the download engine
-- [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) by Tom Schimansky
-- Python & Tkinter
+> **How to use this vault:** Open any note and use `Ctrl+O` (Quick Switcher) to jump between notes. Hover over any `[[wikilink]]` to preview it. All notes are bi-directionally linked — use the backlinks pane to see what references each note.

@@ -1,11 +1,13 @@
 ---
 aliases: ["Installation", "Install", "Setup"]
-tags: [installation, setup, windows]
+tags: [resource, installation, setup, windows]
 created: 2026-12-24
 updated: 2026-12-24
+status: evergreen
+type: resource
 ---
 
-# 02 — Installation
+# Installation
 
 ## Option A: One-Click Windows Installer (Recommended)
 
@@ -78,7 +80,8 @@ Use **Settings → Apps → PYR8 → Uninstall**, or run `uninstall.ps1` in the 
 
 ## Related Notes
 
-- [[00 - Index]] — vault hub
-- [[01 - App Overview]] — what PYR8 is
-- [[03 - Usage Guide]] — how to use after install
-- [[06 - Configuration]] — where settings live
+- [[../README\|03 Resources Index]] — Parent resources index
+- [[App Overview\|App Overview]] — What PYR8 is
+- [[Usage Guide\|Usage Guide]] — How to use after install
+- [[Configuration\|Configuration]] — Where settings live
+- [[Troubleshooting\|Troubleshooting]] — Install problems

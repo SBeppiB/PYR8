@@ -1,11 +1,13 @@
 ---
 aliases: ["Troubleshooting", "Troubleshoot", "Fixes", "Problems"]
-tags: [troubleshooting, errors, faq]
+tags: [resource, troubleshooting, errors, faq]
 created: 2026-12-24
 updated: 2026-12-24
+status: evergreen
+type: resource
 ---
 
-# 07 — Troubleshooting
+# Troubleshooting
 
 ## Common Problems & Fixes
 
@@ -44,12 +46,13 @@ PYR8 auto-detects FFmpeg from many locations. If it still can't find it:
 ## Browser Cookie Database Locked
 
 Browsers lock their cookie database while running. Fixes:
+
 - Close the browser entirely, then retry
 - Or export cookies to a Netscape `cookies.txt` file and use **Choose Cookie File** instead
 
 ## Related Notes
 
-- [[00 - Index]] — vault hub
-- [[02 - Installation]] — install steps
-- [[03 - Usage Guide]] — how to use
-- [[06 - Configuration]] — settings reference
+- [[../README\|03 Resources Index]] — Parent resources index
+- [[Installation\|Installation]] — Install steps
+- [[Usage Guide\|Usage Guide]] — How to use
+- [[Configuration\|Configuration]] — Settings reference

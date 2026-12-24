@@ -1,11 +1,13 @@
 ---
 aliases: ["Hover Tooltips", "Tooltips", "Tips", "Contextual Tips"]
-tags: [tooltips, ui, ux, help]
+tags: [resource, tooltips, ui, ux, help]
 created: 2026-12-24
 updated: 2026-12-24
+status: evergreen
+type: resource
 ---
 
-# 05 — Hover Tooltips
+# Hover Tooltips
 
 PYR8 shows **contextual hover tips** on every button and field. A short titled tip appears right next to each feature when you hover over it or tab-focus it, so help stays beside what it explains.
 
@@ -64,7 +66,7 @@ Tooltips are attached at the end of `_build_ui()` (lines 1328–1348).
 
 ## Related Notes
 
-- [[00 - Index]] — vault hub
-- [[01 - App Overview]] — design principles
-- [[03 - Usage Guide]] — how tooltips help users
-- [[10 - Developer Notes]] — code details
+- [[../README\|03 Resources Index]] — Parent resources index
+- [[App Overview\|App Overview]] — Design principles
+- [[Usage Guide\|Usage Guide]] — How tooltips help users
+- [[Developer Notes\|Developer Notes]] — Code details

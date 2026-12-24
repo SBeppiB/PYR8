@@ -1,11 +1,13 @@
 ---
 aliases: ["Configuration", "Config", "Settings", "Advanced Options"]
-tags: [configuration, settings, advanced]
+tags: [resource, configuration, settings, advanced]
 created: 2026-12-24
 updated: 2026-12-24
+status: evergreen
+type: resource
 ---
 
-# 06 — Configuration
+# Configuration
 
 ## Config File Location
 
@@ -32,24 +34,30 @@ Settings are saved automatically when you change them.
 Open **Advanced Options** to configure:
 
 ### Cookie File
+
 For private or age-restricted videos. Pick a Netscape `cookies.txt` file. Cookie file and browser cookies are mutually exclusive — choosing one clears the other.
 
 ### Browser Cookies
+
 Use cookies from a signed-in browser (Chrome, Firefox, Edge, Brave, Opera, Vivaldi). Close that browser first if its cookie database is locked.
 
 ### User-Agent Mode
+
 - **Desktop** (default) — standard desktop user agents
 - **Android** — mobile user agents; can bypass some desktop restrictions, but browser cookies are disabled
 
 ### Proxy
+
 Optional. Format: `http://proxy:port` or `socks5://proxy:port`. Skip proxies and VPNs unless you need one — they can slow downloads.
 
 ### FFmpeg Folder
+
 Folder holding `ffmpeg.exe` and `ffprobe.exe`. PYR8 auto-detects common locations, but you can override here if needed. Run `winget install Gyan.FFmpeg` to install FFmpeg.
 
 ## Auto-Detected FFmpeg Locations
 
 PYR8 checks (in order):
+
 1. Your configured FFmpeg folder
 2. `PYR8_FFMPEG_DIR` environment variable
 3. `bin\` next to the app
@@ -61,8 +69,8 @@ PYR8 checks (in order):
 
 ## Related Notes
 
-- [[00 - Index]] — vault hub
-- [[03 - Usage Guide]] — using Advanced Options
-- [[04 - Features]] — feature list
-- [[07 - Troubleshooting]] — FFmpeg/cookie issues
-- [[10 - Developer Notes]] — config loading code
+- [[../README\|03 Resources Index]] — Parent resources index
+- [[Usage Guide\|Usage Guide]] — Using Advanced Options
+- [[Features\|Features]] — Feature list
+- [[Troubleshooting\|Troubleshooting]] — FFmpeg/cookie issues
+- [[Developer Notes\|Developer Notes]] — Config loading code

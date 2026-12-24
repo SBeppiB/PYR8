@@ -1,38 +1,45 @@
 ---
 aliases: ["Developer Notes", "Dev Notes", "Architecture", "Code"]
-tags: [developer, architecture, code, dev]
+tags: [resource, developer, architecture, code, dev]
 created: 2026-12-24
 updated: 2026-12-24
+status: evergreen
+type: resource
 ---
 
-# 10 — Developer Notes
+# Developer Notes
 
 ## Code Architecture
 
 `PYR8.py` is a single-file CustomTkinter application (~1750 lines) organized into these sections:
 
 ### 1. Startup & Fatal Handling (lines 1–55)
+
 - `_fatal_startup()` — shows a readable error dialog even under `pythonw` (no console)
 - Imports `customtkinter`, `tkinter`, `yt-dlp` lazily where appropriate
 
 ### 2. Paths & FFmpeg Detection (lines 61–197)
+
 - `_default_download_folder()`, `_resolve_data_dir()`, `migrate_legacy_files()`
 - `refresh_windows_path()` — picks up PATH edits (e.g. FFmpeg installer) without restart
 - `ffmpeg_candidate_dirs()` / `find_ffmpeg_tools()` — auto-detect ffmpeg + ffprobe from many locations
 
 ### 3. Theme & Translations (lines 203–507)
+
 - Catppuccin Mocha color palette (BG, SURFACE, BLUE, GREEN, RED, etc.)
 - `STRINGS` — English (`en`) and Tagalog (`tl`) translation tables, including hover tip titles/bodies
 - `translate()` — lookup with fallback to English
 - `format_update_log()` — renders `update_log.json`
 
 ### 4. Tooltip System (lines 528–671)
+
 - `ToolTip` class — titled, translatable tips with hover/focus/touch support
 - Auto-repositions away from screen edges
 - `ToolTip.hide_all()` — dismisses all tips on window close
-- See [[05 - Hover Tooltips]]
+- See [[Hover Tooltips\|Hover Tooltips]]
 
 ### 5. Download Worker (lines 676–881)
+
 - `DownloadWorker` — runs yt-dlp in a background thread, reports via `queue.Queue`
 - Messages: `("progress", ...)` and `("finished", ...)`
 - Format selection: `bestaudio[ext=m4a]` for audio; native MP4 preference for video
@@ -41,6 +48,7 @@ updated: 2026-12-24
 - Reuses one yt-dlp session for the whole batch
 
 ### 6. Application (lines 887–1750)
+
 - `PYR8App(ctk.CTk)` — main window
 - `_build_ui()` — builds all widgets and attaches tooltips (lines 1073–1348)
 - `apply_language()` — switches all UI text + tooltip text between en/tl
@@ -77,7 +85,7 @@ python -m py_compile PYR8.py
 
 ## Related Notes
 
-- [[00 - Index]] — vault hub
-- [[01 - App Overview]] — tech stack
-- [[05 - Hover Tooltips]] — tooltip system details
-- [[11 - File Structure]] — file listing
+- [[../README\|03 Resources Index]] — Parent resources index
+- [[App Overview\|App Overview]] — Tech stack
+- [[Hover Tooltips\|Hover Tooltips]] — Tooltip system details
+- [[File Structure\|File Structure]] — File listing

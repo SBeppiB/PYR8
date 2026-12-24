@@ -1,11 +1,13 @@
 ---
 aliases: ["Features", "Feature List"]
-tags: [features]
+tags: [resource, features]
 created: 2026-12-24
 updated: 2026-12-24
+status: evergreen
+type: resource
 ---
 
-# 04 — Features
+# Features
 
 ## Core Features
 
@@ -36,7 +38,7 @@ updated: 2026-12-24
 
 Every button and field has a titled, short tip that appears on hover or keyboard focus. Tips are placed beside each feature and switch between English and Tagalog with the app language.
 
-See [[05 - Hover Tooltips]] for full details.
+See [[Hover Tooltips\|Hover Tooltips]] for full details.
 
 ## Error Handling
 
@@ -48,9 +50,9 @@ See [[05 - Hover Tooltips]] for full details.
 
 ## Related Notes
 
-- [[00 - Index]] — vault hub
-- [[01 - App Overview]] — what PYR8 is
-- [[03 - Usage Guide]] — how to use
-- [[05 - Hover Tooltips]] — tooltip system
-- [[06 - Configuration]] — advanced settings
-- [[08 - Credits & Update Log]] — version history
+- [[../README\|03 Resources Index]] — Parent resources index
+- [[App Overview\|App Overview]] — What PYR8 is
+- [[Usage Guide\|Usage Guide]] — How to use
+- [[Hover Tooltips\|Hover Tooltips]] — Tooltip system
+- [[Configuration\|Configuration]] — Advanced settings
+- [[Credits & Update Log\|Credits & Update Log]] — Version history

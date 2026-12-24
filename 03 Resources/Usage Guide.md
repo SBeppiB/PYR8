@@ -1,11 +1,13 @@
 ---
 aliases: ["Usage", "How to Use", "User Guide"]
-tags: [usage, guide, how-to]
+tags: [resource, usage, guide, how-to]
 created: 2026-12-24
 updated: 2026-12-24
+status: evergreen
+type: resource
 ---
 
-# 03 — Usage Guide
+# Usage Guide
 
 ## Quick Start
 
@@ -63,13 +65,13 @@ When done:
 
 ## Hover Tooltips
 
-Hover over any button or field (or tab-focus it) for a short explanation that appears right next to it. Tooltips are bilingual — they switch with the app language. See [[05 - Hover Tooltips]].
+Hover over any button or field (or tab-focus it) for a short explanation that appears right next to it. Tooltips are bilingual — they switch with the app language. See [[Hover Tooltips\|Hover Tooltips]].
 
 ## Related Notes
 
-- [[00 - Index]] — vault hub
-- [[01 - App Overview]] — what PYR8 is
-- [[04 - Features]] — feature details
-- [[05 - Hover Tooltips]] — tooltip system
-- [[06 - Configuration]] — advanced settings
-- [[07 - Troubleshooting]] — common problems
+- [[../README\|03 Resources Index]] — Parent resources index
+- [[App Overview\|App Overview]] — What PYR8 is
+- [[Features\|Features]] — Feature details
+- [[Hover Tooltips\|Hover Tooltips]] — Tooltip system
+- [[Configuration\|Configuration]] — Advanced settings
+- [[Troubleshooting\|Troubleshooting]] — Common problems

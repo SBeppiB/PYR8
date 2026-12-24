@@ -1,11 +1,13 @@
 ---
 aliases: ["Overview", "About PYR8"]
-tags: [overview, about, app]
+tags: [resource, pyr8, overview, about]
 created: 2026-12-24
 updated: 2026-12-24
+status: evergreen
+type: resource
 ---
 
-# 01 — App Overview
+# App Overview
 
 ## What is PYR8?
 
@@ -20,7 +22,6 @@ updated: 2026-12-24
 | **App Name** | PYR8 — Powerhouse Music Loader |
 | **Version** | 1.3.0 |
 | **Developer** | SBeppiB |
-| **License** | See [[09 - Disclaimer]] |
 | **Platform** | Windows 10/11 (also runs wherever Python + Tkinter are available) |
 | **GUI Framework** | CustomTkinter (v6.0.0) |
 | **Download Engine** | yt-dlp (v2025.1.1+) |
@@ -52,9 +53,10 @@ The entire interface — including every hover tip — switches between **Englis
 
 ## Related Notes
 
-- [[02 - Installation]] — how to install
-- [[03 - Usage Guide]] — how to use
-- [[04 - Features]] — feature details
-- [[05 - Hover Tooltips]] — tooltip system
-- [[10 - Developer Notes]] — code architecture
-- [[11 - File Structure]] — file listing
+- [[../README\|03 Resources Index]] — Parent resources index
+- [[Installation\|Installation]] — How to install
+- [[Usage Guide\|Usage Guide]] — How to use
+- [[Features\|Features]] — Feature details
+- [[Hover Tooltips\|Hover Tooltips]] — Tooltip system
+- [[Developer Notes\|Developer Notes]] — Code architecture
+- [[File Structure\|File Structure]] — File listing

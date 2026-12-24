@@ -1,11 +1,13 @@
 ---
 aliases: ["Disclaimer", "Copyright", "Legal"]
-tags: [disclaimer, legal, copyright]
+tags: [resource, disclaimer, legal, copyright]
 created: 2026-12-24
 updated: 2026-12-24
+status: evergreen
+type: resource
 ---
 
-# 09 — Disclaimer
+# Disclaimer
 
 ## Copyright Disclaimer
 
@@ -32,6 +34,6 @@ The full disclaimer is available inside the app (Disclaimer button) and stored i
 
 ## Related Notes
 
-- [[00 - Index]] — vault hub
-- [[01 - App Overview]] — about PYR8
-- [[08 - Credits & Update Log]] — credits and version history
+- [[../README\|03 Resources Index]] — Parent resources index
+- [[App Overview\|App Overview]] — About PYR8
+- [[Credits & Update Log\|Credits & Update Log]] — Credits and version history
