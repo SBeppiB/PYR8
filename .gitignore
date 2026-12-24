@@ -1,26 +1,46 @@
-# Python caches
+# Python
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+share/
+*.egg-info/
+.installed.cfg
+*.egg
 
 # Virtual environments
 .venv/
 venv/
-env/
+.env
 
-# Old local backups and runtime files
-*.bak
+# OS
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Obsidian (optional - uncomment to exclude vault config from git)
+# .obsidian/
+
+# PYR8 data
+%APPDATA%\PYR8\
 downloader_config.txt
 credits.txt
 update_log.json
-
-# Build output
-build/
-dist/
-*.spec
-
-# Editors / OS
-.vscode/
-.idea/
-Thumbs.db
-desktop.ini
-.DS_Store

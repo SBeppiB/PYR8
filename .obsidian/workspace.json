@@ -1,0 +1,27 @@
+{
+  "activeLeaf": "markdown",
+  "left": [
+    {
+      "id": "e1f2a3b4-5678-90ab-cdef-1234567890ab",
+      "type": "split",
+      "children": [
+        {
+          "id": "f2a3b4c5-6789-01ab-cdef-2345678901bc",
+          "type": "leaf",
+          "state": {
+            "type": "file-explorer",
+            "state": {
+              "rootFolder": "",
+              "sortOrder": "alphabetical"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "right": [],
+  "center-docked": [],
+  "right-docked": [],
+  "left-docked": [],
+  "pinned": []
+}
